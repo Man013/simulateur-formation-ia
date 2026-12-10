@@ -2,6 +2,7 @@
 /* =========================================
    SIMULATEUR IA DE FORMATION
    APPLICATION JAVASCRIPT
+   VERSION CONNECTEE A SUPABASE
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -26,50 +27,90 @@ document.addEventListener("DOMContentLoaded", () => {
   const loginMessage = document.getElementById("loginMessage");
 
   // =====================================
-  // 2. GESTION DU THEME
+  // 2. INITIALISATION SUPABASE
+  // =====================================
+
+  let supabaseClient = null;
+
+  if (
+    window.supabase &&
+    window.SUPABASE_URL &&
+    window.SUPABASE_PUBLISHABLE_KEY &&
+    window.SUPABASE_PUBLISHABLE_KEY !== "COLLE_TA_CLE_PUBLISHABLE_ICI"
+  ) {
+    supabaseClient = window.supabase.createClient(
+      window.SUPABASE_URL,
+      window.SUPABASE_PUBLISHABLE_KEY
+    );
+
+    console.log("Connexion Supabase initialisée.");
+  } else {
+    console.error(
+      "Configuration Supabase manquante. Vérifiez supabase.js."
+    );
+  }
+
+  // =====================================
+  // 3. GESTION DU THEME
   // =====================================
 
   function applyTheme(theme) {
 
     document.body.setAttribute("data-theme", theme);
 
-    if (theme === "dark") {
-      themeIcon.textContent = "☀";
-      themeToggle.setAttribute(
-        "aria-label",
-        "Activer le mode clair"
-      );
-    } else {
-      themeIcon.textContent = "☾";
-      themeToggle.setAttribute(
-        "aria-label",
-        "Activer le mode sombre"
-      );
+    if (themeIcon && themeToggle) {
+
+      if (theme === "dark") {
+        themeIcon.textContent = "☀";
+        themeToggle.setAttribute(
+          "aria-label",
+          "Activer le mode clair"
+        );
+      } else {
+        themeIcon.textContent = "☾";
+        themeToggle.setAttribute(
+          "aria-label",
+          "Activer le mode sombre"
+        );
+      }
     }
 
     localStorage.setItem("simu-theme", theme);
   }
 
-  // Restaurer le thème choisi
   const savedTheme = localStorage.getItem("simu-theme");
 
   applyTheme(savedTheme === "dark" ? "dark" : "light");
 
-  // Changer de thème
-  themeToggle.addEventListener("click", () => {
+  if (themeToggle) {
 
-    const currentTheme =
-      document.body.getAttribute("data-theme");
+    themeToggle.addEventListener("click", () => {
 
-    const newTheme =
-      currentTheme === "dark" ? "light" : "dark";
+      const currentTheme =
+        document.body.getAttribute("data-theme");
 
-    applyTheme(newTheme);
+      const newTheme =
+        currentTheme === "dark" ? "light" : "dark";
 
-  });
+      applyTheme(newTheme);
+
+    });
+  }
 
   // =====================================
-  // 3. AFFICHER LE FORMULAIRE CONNEXION
+  // 4. AFFICHER LES MESSAGES
+  // =====================================
+
+  function showMessage(element, message, success = false) {
+
+    if (!element) return;
+
+    element.style.color = success ? "#279b89" : "#d94c59";
+    element.textContent = message;
+  }
+
+  // =====================================
+  // 5. AFFICHER LE FORMULAIRE CONNEXION
   // =====================================
 
   function openLogin() {
@@ -82,11 +123,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     signupMessage.textContent = "";
     loginMessage.textContent = "";
-
   }
 
   // =====================================
-  // 4. AFFICHER LE FORMULAIRE INSCRIPTION
+  // 6. AFFICHER LE FORMULAIRE INSCRIPTION
   // =====================================
 
   function openSignup() {
@@ -99,19 +139,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
     signupMessage.textContent = "";
     loginMessage.textContent = "";
-
   }
 
-  showLogin.addEventListener("click", openLogin);
-  showSignup.addEventListener("click", openSignup);
+  if (showLogin) {
+    showLogin.addEventListener("click", openLogin);
+  }
+
+  if (showSignup) {
+    showSignup.addEventListener("click", openSignup);
+  }
 
   // =====================================
-  // 5. VERIFICATION INSCRIPTION
+  // 7. INSCRIPTION SUPABASE
   // =====================================
 
-  signupForm.addEventListener("submit", (event) => {
+  signupForm.addEventListener("submit", async (event) => {
 
     event.preventDefault();
+
+    if (!supabaseClient) {
+
+      showMessage(
+        signupMessage,
+        "La connexion au serveur n'est pas disponible. Vérifiez la configuration."
+      );
+
+      return;
+    }
 
     const name =
       document.getElementById("signupName").value.trim();
@@ -125,46 +179,116 @@ document.addEventListener("DOMContentLoaded", () => {
     const confirmPassword =
       document.getElementById("confirmPassword").value;
 
-    signupMessage.style.color = "#d94c59";
-
     if (!name || !email || !password || !confirmPassword) {
 
-      signupMessage.textContent =
-        "Veuillez remplir tous les champs.";
+      showMessage(
+        signupMessage,
+        "Veuillez remplir tous les champs."
+      );
 
       return;
     }
 
     if (password.length < 8) {
 
-      signupMessage.textContent =
-        "Le mot de passe doit contenir au moins 8 caractères.";
+      showMessage(
+        signupMessage,
+        "Le mot de passe doit contenir au moins 8 caractères."
+      );
 
       return;
     }
 
     if (password !== confirmPassword) {
 
-      signupMessage.textContent =
-        "Les deux mots de passe ne correspondent pas.";
+      showMessage(
+        signupMessage,
+        "Les deux mots de passe ne correspondent pas."
+      );
 
       return;
     }
 
-    signupMessage.style.color = "#279b89";
+    const submitButton =
+      signupForm.querySelector('button[type="submit"]');
 
-    signupMessage.textContent =
-      "Formulaire valide ! La connexion sécurisée à Supabase sera activée lors de la prochaine étape.";
+    if (submitButton) submitButton.disabled = true;
+
+    showMessage(
+      signupMessage,
+      "Création de votre compte en cours...",
+      true
+    );
+
+    try {
+
+      const { data, error } =
+        await supabaseClient.auth.signUp({
+
+          email: email,
+          password: password,
+
+          options: {
+            data: {
+              full_name: name
+            }
+          }
+
+        });
+
+      if (error) throw error;
+
+      if (data.user) {
+
+        showMessage(
+          signupMessage,
+          "Votre inscription est enregistrée ! Consultez votre boîte e-mail pour confirmer votre adresse. Votre compte devra ensuite être approuvé par l'administrateur.",
+          true
+        );
+
+        signupForm.reset();
+
+      } else {
+
+        showMessage(
+          signupMessage,
+          "Inscription reçue. Vérifiez votre boîte e-mail."
+        );
+      }
+
+    } catch (error) {
+
+      console.error("Erreur inscription :", error);
+
+      showMessage(
+        signupMessage,
+        "Impossible de créer le compte : " + error.message
+      );
+
+    } finally {
+
+      if (submitButton) submitButton.disabled = false;
+    }
 
   });
 
   // =====================================
-  // 6. PREPARATION CONNEXION
+  // 8. CONNEXION SUPABASE
   // =====================================
 
-  loginForm.addEventListener("submit", (event) => {
+  loginForm.addEventListener("submit", async (event) => {
 
     event.preventDefault();
+
+    if (!supabaseClient) {
+
+      showMessage(
+        loginMessage,
+        "La connexion au serveur n'est pas disponible. Vérifiez la configuration."
+      );
+
+      return;
+    }
 
     const email =
       document.getElementById("loginEmail").value.trim();
@@ -172,25 +296,120 @@ document.addEventListener("DOMContentLoaded", () => {
     const password =
       document.getElementById("loginPassword").value;
 
-    loginMessage.style.color = "#d94c59";
-
     if (!email || !password) {
 
-      loginMessage.textContent =
-        "Veuillez renseigner votre adresse e-mail et votre mot de passe.";
+      showMessage(
+        loginMessage,
+        "Veuillez renseigner votre adresse e-mail et votre mot de passe."
+      );
 
       return;
     }
 
-    loginMessage.style.color = "#279b89";
+    const submitButton =
+      loginForm.querySelector('button[type="submit"]');
 
-    loginMessage.textContent =
-      "Formulaire valide ! La connexion Supabase sera activée lors de la prochaine étape.";
+    if (submitButton) submitButton.disabled = true;
+
+    showMessage(
+      loginMessage,
+      "Connexion en cours...",
+      true
+    );
+
+    try {
+
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+
+          email: email,
+          password: password
+
+        });
+
+      if (error) throw error;
+
+      // Vérification du profil et du statut
+      const { data: profile, error: profileError } =
+        await supabaseClient
+          .from("profiles")
+          .select("status, role")
+          .eq("id", data.user.id)
+          .single();
+
+      if (profileError) throw profileError;
+
+      if (profile.status === "pending") {
+
+        await supabaseClient.auth.signOut();
+
+        showMessage(
+          loginMessage,
+          "Votre adresse e-mail est confirmée, mais votre compte est encore en attente de validation par l'administrateur."
+        );
+
+        return;
+      }
+
+      if (profile.status === "rejected") {
+
+        await supabaseClient.auth.signOut();
+
+        showMessage(
+          loginMessage,
+          "Votre demande d'accès a été refusée. Veuillez contacter l'administrateur."
+        );
+
+        return;
+      }
+
+      if (profile.status !== "approved") {
+
+        await supabaseClient.auth.signOut();
+
+        showMessage(
+          loginMessage,
+          "Le statut de votre compte ne permet pas encore l'accès."
+        );
+
+        return;
+      }
+
+      if (profile.role === "admin") {
+
+        showMessage(
+          loginMessage,
+          "Connexion administrateur réussie ! L'espace administrateur sera disponible dans la prochaine étape.",
+          true
+        );
+
+      } else {
+
+        showMessage(
+          loginMessage,
+          "Connexion réussie ! Votre espace de formation sera disponible dans la prochaine étape.",
+          true
+        );
+      }
+
+    } catch (error) {
+
+      console.error("Erreur connexion :", error);
+
+      showMessage(
+        loginMessage,
+        "Connexion impossible : " + error.message
+      );
+
+    } finally {
+
+      if (submitButton) submitButton.disabled = false;
+    }
 
   });
 
   // =====================================
-  // 7. INITIALISATION
+  // 9. INITIALISATION
   // =====================================
 
   console.log(
