@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f0f5f4">
+
+  <title>SIMULATEUR IA DE FORMATION</title>
+
+  <meta name="description"
+    content="Plateforme intelligente de formation à la relation client.">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+
+<body>
+
+  <main class="auth-container">
+
+    <button class="theme-toggle" id="themeToggle"
+      type="button" aria-label="Changer de thème">
+      <span id="themeIcon">☾</span>
+    </button>
+
+    <div class="auth-card">
+
+      <!-- PANNEAU GAUCHE -->
+      <section class="welcome-panel">
+
+        <a href="#" class="brand">
+          <span class="robot-logo" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect x="7" y="13" width="34" height="27"
+                rx="9" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M24 13V7M20 7h8"
+                stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round"/>
+              <circle cx="18" cy="25" r="3" fill="currentColor"/>
+              <circle cx="30" cy="25" r="3" fill="currentColor"/>
+              <path d="M18 33h12"
+                stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round"/>
+              <path d="M3 22h4M41 22h4"
+                stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round"/>
+            </svg>
+          </span>
+
+          <span>SIMULATEUR IA<br>DE FORMATION</span>
+        </a>
+
+        <div class="welcome-content">
+
+          <div id="welcomeSignup">
+            <h1>Bienvenue !</h1>
+            <p>
+              Développez vos compétences en relation client
+              grâce à l'intelligence artificielle.
+            </p>
+            <button class="outline-btn" id="showLogin"
+              type="button">
+              SE CONNECTER
+            </button>
+          </div>
+
+          <div id="welcomeLogin" hidden>
+            <h1>Heureux de vous revoir !</h1>
+            <p>
+              Connectez-vous pour retrouver vos formations,
+              vos simulations et vos résultats.
+            </p>
+            <button class="outline-btn" id="showSignup"
+              type="button">
+              CRÉER UN COMPTE
+            </button>
+          </div>
+
+        </div>
+
+        <div class="decor decor-one"></div>
+        <div class="decor decor-two"></div>
+        <div class="decor decor-three"></div>
+
+      </section>
+
+      <!-- PANNEAU DROIT -->
+      <section class="form-panel">
+
+        <!-- INSCRIPTION -->
+        <form id="signupForm" class="auth-form">
+
+          <h2>Créer un compte</h2>
+
+          <p class="form-subtitle">
+            Rejoignez votre espace de formation
+          </p>
+
+          <div class="form-fields">
+
+            <label class="input-group">
+              <span>Nom complet</span>
+              <input type="text" id="signupName"
+                name="name" placeholder="Votre nom complet"
+                autocomplete="name" required>
+            </label>
+
+            <label class="input-group">
+              <span>Adresse e-mail</span>
+              <input type="email" id="signupEmail"
+                name="email" placeholder="exemple@email.com"
+                autocomplete="email" required>
+            </label>
+
+            <label class="input-group">
+              <span>Mot de passe</span>
+              <input type="password" id="signupPassword"
+                name="password" placeholder="Minimum 8 caractères"
+                autocomplete="new-password"
+                minlength="8" required>
+            </label>
+
+            <label class="input-group">
+              <span>Confirmer le mot de passe</span>
+              <input type="password" id="confirmPassword"
+                name="confirmPassword"
+                placeholder="Répétez votre mot de passe"
+                autocomplete="new-password" required>
+            </label>
+
+          </div>
+
+          <p id="signupMessage" class="form-message"
+            aria-live="polite"></p>
+
+          <button type="submit" class="primary-btn">
+            CRÉER MON COMPTE
+          </button>
+
+          <p class="form-footer">
+            Votre compte sera soumis à validation
+            par l'administrateur.
+          </p>
+
+        </form>
+
+        <!-- CONNEXION -->
+        <form id="loginForm" class="auth-form" hidden>
+
+          <h2>Bon retour !</h2>
+
+          <p class="form-subtitle">
+            Connectez-vous à votre espace personnel
+          </p>
+
+          <div class="form-fields">
+
+            <label class="input-group">
+              <span>Adresse e-mail</span>
+              <input type="email" id="loginEmail"
+                name="email" placeholder="Votre adresse e-mail"
+                autocomplete="email" required>
+            </label>
+
+            <label class="input-group">
+              <span>Mot de passe</span>
+              <input type="password" id="loginPassword"
+                name="password" placeholder="Votre mot de passe"
+                autocomplete="current-password" required>
+            </label>
+
+          </div>
+
+          <p id="loginMessage" class="form-message"
+            aria-live="polite"></p>
+
+          <button type="submit" class="primary-btn">
+            SE CONNECTER
+          </button>
+
+          <p class="form-footer">
+            Accédez à vos formations et à vos résultats.
+          </p>
+
+        </form>
+
+      </section>
+
+    </div>
+
+    <footer class="page-footer">
+      © 2026 SIMULATEUR IA DE FORMATION
+      <span>Apprendre · Pratiquer · Progresser</span>
+    </footer>
+
+  </main>
+
+</body>
+</html>
