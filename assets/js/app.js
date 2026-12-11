@@ -704,6 +704,7 @@ console.log("Fenêtre de préparation des simulations initialisée.");
    14. FONCTIONNEMENT DE LA SIMULATION
 ========================================= */
 
+
 document.addEventListener("DOMContentLoaded", () => {
 
   const setupForm = document.getElementById("simulationSetupForm");
@@ -713,6 +714,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const chatForm = document.getElementById("simulationForm");
   const messageInput = document.getElementById("simulationMessage");
   const endButton = document.getElementById("endSimulation");
+
+  // Éléments de la page des résultats
+  const evaluationWorkspace = document.getElementById("evaluationWorkspace");
+  const backToSimulations = document.getElementById("backToSimulations");
+
+  const globalScore = document.getElementById("globalScore");
+  const scoreMessage = document.getElementById("scoreMessage");
+
+  const empathyScore = document.getElementById("empathyScore");
+  const listeningScore = document.getElementById("listeningScore");
+  const communicationScore = document.getElementById("communicationScore");
+  const objectionScore = document.getElementById("objectionScore");
+  const solutionScore = document.getElementById("solutionScore");
+
+  const strengthsFeedback = document.getElementById("strengthsFeedback");
+  const improvementsFeedback = document.getElementById("improvementsFeedback");
+
+  // Historique réel des échanges de la simulation
+  let conversationHistory = [];
+
+  // Situation et difficulté actuellement sélectionnées
+  let activeScenario = "";
+  let activeDifficulty = "";
 
   const scenarioSelect = document.getElementById("simulationScenario");
   const difficultySelect = document.getElementById("simulationDifficulty");
@@ -876,7 +900,16 @@ document.addEventListener("DOMContentLoaded", () => {
     return messages[index];
   }
 
-  function addChatMessage(author, message, type) {
+  
+function addChatMessage(author, message, type) {
+
+    // Enregistrer le véritable échange pour l'évaluation
+    conversationHistory.push({
+      author: author,
+      message: message,
+      type: type,
+      timestamp: Date.now()
+    });
 
     const messageElement = document.createElement("div");
     messageElement.className = "chat-message " + type;
@@ -904,6 +937,7 @@ document.addEventListener("DOMContentLoaded", () => {
     chatMessages.appendChild(messageElement);
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
+
 
   // Démarrer une nouvelle simulation.
 
