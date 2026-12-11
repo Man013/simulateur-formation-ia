@@ -953,6 +953,18 @@ function addChatMessage(author, message, type) {
       return;
     }
 
+   // Mémoriser les choix de cette simulation
+activeScenario = scenario;
+activeDifficulty = difficulty;
+
+// Réinitialiser l'historique pour cette nouvelle simulation
+conversationHistory = [];
+
+// Masquer les anciens résultats
+if (evaluationWorkspace) {
+  evaluationWorkspace.hidden = true;
+}
+     
     const opening = randomMessage(
       openingMessages[scenario][difficulty],
       scenario + "-" + difficulty
