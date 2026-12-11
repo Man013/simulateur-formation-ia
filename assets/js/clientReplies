@@ -1124,11 +1124,20 @@ if (evaluationWorkspace) {
 
     messageInput.value = "";
 
-    const reply = clientReplies[difficulty];
+   
+const reply = clientReplies[difficulty];
 
-    const clientResponse = reply[
-      Math.floor(Math.random() * reply.length)
-    ];
+const availableReplies = reply.filter(
+  message => message !== previousClientReplies[difficulty]
+);
+
+const clientResponse = availableReplies[
+  Math.floor(Math.random() * availableReplies.length)
+];
+
+// Mémoriser la réponse envoyée par Marc
+previousClientReplies[difficulty] = clientResponse;
+
 
     setTimeout(() => {
       addChatMessage("Marc", clientResponse, "client-message");
