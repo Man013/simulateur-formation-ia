@@ -883,6 +883,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   };
 
+   // Mémoriser la dernière réponse de Marc selon la difficulté.
+const previousClientReplies = {};
+
   const previousOpening = {};
 
   function randomMessage(messages, key) {
