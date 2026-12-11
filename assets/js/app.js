@@ -701,7 +701,7 @@ console.log("Fenêtre de préparation des simulations initialisée.");
 
 
 /* =========================================
-   14. FONCTIONNEMENT DES SIMULATIONS
+   14. FONCTIONNEMENT DE LA SIMULATION
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -709,118 +709,172 @@ document.addEventListener("DOMContentLoaded", () => {
   const setupForm = document.getElementById("simulationSetupForm");
   const modal = document.getElementById("simulationModal");
   const workspace = document.getElementById("simulationWorkspace");
-  const chatForm = document.getElementById("simulationForm");
   const chatMessages = document.getElementById("chatMessages");
+  const chatForm = document.getElementById("simulationForm");
   const messageInput = document.getElementById("simulationMessage");
   const endButton = document.getElementById("endSimulation");
 
   const scenarioSelect = document.getElementById("simulationScenario");
   const difficultySelect = document.getElementById("simulationDifficulty");
 
-  const initialMessage = document.getElementById("initialClientMessage");
   const clientDifficulty = document.getElementById("clientDifficulty");
+  const initialClientMessage = document.getElementById("initialClientMessage");
   const pageTitle = document.getElementById("pageTitle");
 
   if (!setupForm || !workspace || !chatForm || !chatMessages) {
-    console.error("Les éléments de simulation sont introuvables.");
+    console.error("Éléments de simulation introuvables.");
     return;
   }
 
-  let currentDifficulty = "moyen";
-  let lastClientReply = -1;
-
-  const difficultyNames = {
+  const difficultyLabels = {
     facile: "Facile",
     moyen: "Moyen",
     difficile: "Difficile"
   };
 
-  // Messages de Marc selon la situation choisie.
-  // Plusieurs formulations sont proposées pour varier les entraînements.
+  // Messages d'ouverture de Marc.
+  // Chaque situation possède plusieurs formulations.
 
-  const clientMessages = {
+  const openingMessages = {
 
-    reclamation: [
-      "Je vous contacte car j'ai déjà signalé mon problème, mais je n'ai toujours pas reçu de solution.",
-      "Cela fait plusieurs jours que j'attends une réponse à ma réclamation. Pouvez-vous m'aider ?",
-      "Je suis très déçu de votre service. J'aimerais enfin obtenir une explication."
-    ],
+    reclamation: {
+      facile: [
+        "Bonjour, j'aimerais vous signaler un problème avec votre service. Pourriez-vous m'aider à trouver une solution ?",
+        "Bonjour, je rencontre une difficulté et j'espère que vous pourrez m'accompagner pour la résoudre.",
+        "Bonjour, je vous contacte au sujet d'une réclamation. J'aimerais comprendre ce qui s'est passé."
+      ],
+      moyen: [
+        "Bonjour, cela fait plusieurs jours que j'attends une réponse à ma réclamation. Où en est mon dossier ?",
+        "Bonjour, j'ai déjà contacté votre service, mais mon problème n'est toujours pas résolu. Que comptez-vous faire ?",
+        "Bonjour, je suis déçu de votre service. J'aimerais enfin obtenir une explication et une solution concrète."
+      ],
+      difficile: [
+        "Bonjour ! C'est inadmissible. J'ai déjà signalé ce problème et personne ne semble vouloir le résoudre !",
+        "Je suis extrêmement mécontent. Combien de fois faudra-t-il vous contacter avant d'obtenir une vraie solution ?",
+        "Votre service me fait perdre mon temps. Je veux une réponse claire et une solution immédiate !"
+      ]
+    },
 
-    retard: [
-      "Ma livraison devait arriver depuis plusieurs jours et je n'ai toujours aucune nouvelle.",
-      "Bonjour, ma commande est en retard. Je voudrais savoir quand je vais enfin la recevoir.",
-      "J'ai respecté les délais de paiement, mais votre entreprise ne respecte pas les délais annoncés."
-    ],
+    retard: {
+      facile: [
+        "Bonjour, ma livraison semble avoir pris du retard. Pourriez-vous vérifier sa situation ?",
+        "Bonjour, je souhaiterais avoir des informations concernant le délai de traitement de ma commande.",
+        "Bonjour, je n'ai pas encore reçu ma commande. Pouvez-vous m'aider à comprendre le retard ?"
+      ],
+      moyen: [
+        "Bonjour, ma livraison est en retard et je n'ai reçu aucune explication. Quand vais-je enfin être livré ?",
+        "Cela fait plusieurs jours que j'attends. Pourquoi ma commande n'arrive-t-elle toujours pas ?",
+        "J'avais besoin de cette livraison à temps. Votre retard me pose un réel problème."
+      ],
+      difficile: [
+        "C'est inadmissible ! Ma livraison est toujours en retard et personne ne me donne de réponse !",
+        "J'ai respecté toutes les conditions et vous n'êtes même pas capables de respecter les délais !",
+        "Je ne veux plus d'excuses. Je veux savoir immédiatement où est ma commande !"
+      ]
+    },
 
-    facturation: [
-      "Je viens de consulter ma facture et je constate un montant qui ne correspond pas à ce qui était prévu.",
-      "Bonjour, je pense qu'il y a une erreur sur ma dernière facture. Pouvez-vous vérifier ?",
-      "Je refuse de payer un montant qui ne correspond pas à notre accord initial."
-    ],
+    facturation: {
+      facile: [
+        "Bonjour, je crois avoir remarqué une erreur sur ma facture. Pourriez-vous vérifier cela ?",
+        "Bonjour, j'aimerais obtenir quelques explications concernant un montant facturé.",
+        "Bonjour, un montant me semble incorrect sur ma dernière facture. Pouvez-vous m'aider ?"
+      ],
+      moyen: [
+        "Bonjour, le montant de ma facture ne correspond pas à ce qui était prévu. Pouvez-vous m'expliquer ?",
+        "J'ai été facturé deux fois pour le même service. Comment allez-vous corriger cette erreur ?",
+        "Je ne comprends pas ces frais supplémentaires. J'attends une explication précise."
+      ],
+      difficile: [
+        "Vous m'avez facturé un montant injustifié ! Je refuse de payer pour une erreur de votre part !",
+        "C'est la deuxième fois que je constate une anomalie sur ma facture. C'est inacceptable !",
+        "Je veux que cette facturation soit corrigée immédiatement. Je ne compte pas payer davantage !"
+      ]
+    },
 
-    remboursement: [
-      "J'ai demandé un remboursement, mais je n'ai toujours rien reçu. Où en est mon dossier ?",
-      "Bonjour, je souhaite savoir pourquoi mon remboursement prend autant de temps.",
-      "Cela fait trop longtemps que j'attends mon argent. Je veux une réponse précise."
-    ],
+    remboursement: {
+      facile: [
+        "Bonjour, je souhaiterais connaître les démarches pour obtenir un remboursement.",
+        "Bonjour, j'ai effectué une demande de remboursement et j'aimerais savoir où elle en est.",
+        "Bonjour, pourriez-vous m'aider à comprendre les conditions de remboursement ?"
+      ],
+      moyen: [
+        "Bonjour, j'attends toujours mon remboursement. Pourtant, ma demande a été faite depuis plusieurs jours !",
+        "Pourquoi mon remboursement n'a-t-il pas encore été effectué ? J'aimerais avoir un délai précis.",
+        "J'ai suivi vos démarches, mais je n'ai toujours rien reçu. Que se passe-t-il ?"
+      ],
+      difficile: [
+        "Je veux récupérer mon argent ! Vous avez suffisamment tardé avec cette demande de remboursement !",
+        "C'est inadmissible de devoir réclamer plusieurs fois son propre argent !",
+        "Je ne quitterai pas cette conversation sans une réponse claire sur mon remboursement !"
+      ]
+    },
 
-    information: [
-      "J'aimerais obtenir des informations précises sur votre service avant de prendre une décision.",
-      "Bonjour, j'ai consulté votre site, mais certains points ne sont pas clairs pour moi.",
-      "J'ai déjà demandé des renseignements, mais je n'ai toujours pas obtenu de réponse satisfaisante."
-    ]
+    information: {
+      facile: [
+        "Bonjour, j'aurais besoin de quelques renseignements sur vos services. Pourriez-vous m'aider ?",
+        "Bonjour, je souhaiterais obtenir des informations complémentaires avant de prendre ma décision.",
+        "Bonjour, pourriez-vous m'expliquer comment fonctionne votre service ?"
+      ],
+      moyen: [
+        "Bonjour, j'ai consulté vos informations, mais je n'ai toujours pas compris comment fonctionne votre service.",
+        "J'ai besoin d'une réponse précise. Les informations disponibles ne répondent pas à ma question.",
+        "Pourquoi est-il si difficile d'obtenir une explication claire ? Pouvez-vous m'aider ?"
+      ],
+      difficile: [
+        "Vos explications ne sont pas claires du tout ! Je veux une réponse simple et précise !",
+        "Je vous pose une question précise et vous ne semblez pas comprendre ma demande !",
+        "Je commence à perdre patience. Est-ce possible d'obtenir enfin une information fiable ?"
+      ]
+    }
 
   };
 
-  // Ton du client selon la difficulté.
-
-  const difficultyOpenings = {
-    facile: [
-      "Bonjour, pourriez-vous m'aider ? ",
-      "Bonjour, j'aurais besoin de votre aide. ",
-      "Bonjour, je souhaiterais avoir quelques précisions. "
-    ],
-
-    moyen: [
-      "Bonjour, je commence à m'impatienter. ",
-      "Bonjour, j'attends une réponse claire de votre part. ",
-      "Bonjour, cette attente devient vraiment gênante. "
-    ],
-
-    difficile: [
-      "Bonjour, cette situation est inacceptable ! ",
-      "Bonjour, je suis extrêmement mécontent ! ",
-      "Bonjour, je commence sérieusement à perdre patience ! "
-    ]
-  };
+  // Réactions de Marc après les réponses du participant.
 
   const clientReplies = {
 
     facile: [
-      "Merci pour votre réponse. Pourriez-vous m'expliquer la prochaine étape ?",
-      "Je comprends mieux. Que devons-nous faire maintenant ?",
-      "Merci pour votre aide. J'espère que nous allons trouver une solution."
+      "Merci pour votre réponse. Je comprends mieux la situation.",
+      "D'accord, votre proposition me semble raisonnable.",
+      "Merci pour votre aide. Je suis satisfait de vos explications.",
+      "Je vous remercie pour votre écoute. Cela me rassure.",
+      "Très bien, je vais suivre votre proposition."
     ],
 
     moyen: [
       "Je comprends, mais j'aimerais obtenir une solution concrète.",
-      "Votre explication est intéressante, mais quand mon problème sera-t-il réglé ?",
-      "Pourquoi dois-je encore attendre ? Pouvez-vous être plus précis ?"
+      "Pourquoi dois-je attendre encore ? Pouvez-vous m'expliquer ?",
+      "Votre réponse est intéressante, mais comment allez-vous résoudre mon problème ?",
+      "J'espère vraiment que cette fois, ma demande sera prise en charge.",
+      "Je veux bien vous faire confiance, mais j'attends des résultats."
     ],
 
     difficile: [
-      "Ce n'est pas suffisant ! J'attends une véritable solution.",
-      "Vous ne répondez pas vraiment à ma question. Que comptez-vous faire ?",
-      "Je suis très déçu. Pourquoi devrais-je encore vous faire confiance ?"
+      "Ce n'est pas acceptable ! J'attends une solution immédiatement.",
+      "Vous ne répondez pas vraiment à ma question. Je commence à perdre patience !",
+      "Je suis très déçu de votre service. Pourquoi devrais-je vous faire confiance ?",
+      "Je ne veux plus de promesses. Je veux des actes !",
+      "Votre réponse ne me satisfait pas. Que pouvez-vous faire concrètement ?"
     ]
 
   };
 
-  function randomItem(items) {
-    return items[Math.floor(Math.random() * items.length)];
-  }
+  const previousOpening = {};
 
-  // Afficher un message dans la conversation.
+  function randomMessage(messages, key) {
+
+    if (messages.length === 1) return messages[0];
+
+    let index;
+
+    do {
+      index = Math.floor(Math.random() * messages.length);
+    } while (index === previousOpening[key]);
+
+    previousOpening[key] = index;
+
+    return messages[index];
+  }
 
   function addChatMessage(author, message, type) {
 
@@ -829,7 +883,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const avatar = document.createElement("div");
     avatar.className = "message-avatar";
-    avatar.textContent = type === "agent-message" ? "👤" : "👨";
+    avatar.textContent = type === "client-message" ? "👨" : "🙂";
 
     const content = document.createElement("div");
     content.className = "message-content";
@@ -838,11 +892,11 @@ document.addEventListener("DOMContentLoaded", () => {
     authorElement.className = "message-author";
     authorElement.textContent = author;
 
-    const textElement = document.createElement("p");
-    textElement.textContent = message;
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
 
     content.appendChild(authorElement);
-    content.appendChild(textElement);
+    content.appendChild(paragraph);
 
     messageElement.appendChild(avatar);
     messageElement.appendChild(content);
@@ -858,106 +912,77 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
 
     const scenario = scenarioSelect.value;
-    currentDifficulty = difficultySelect.value;
+    const difficulty = difficultySelect.value;
 
-    const possibleMessages = clientMessages[scenario];
-
-    if (!possibleMessages) {
-      alert("Veuillez choisir une situation valide.");
+    if (!openingMessages[scenario] || !openingMessages[scenario][difficulty]) {
+      alert("Veuillez choisir une situation et une difficulté valides.");
       return;
     }
 
-    const opening = randomItem(difficultyOpenings[currentDifficulty]);
-    const situation = randomItem(possibleMessages);
+    const opening = randomMessage(
+      openingMessages[scenario][difficulty],
+      scenario + "-" + difficulty
+    );
 
-    const formats = [
-      opening + situation,
-      "Objet : Demande d'assistance\n\n" + opening + situation +
-        "\n\nDans l'attente de votre retour,\nMarc",
-      opening + situation + " Merci de me répondre rapidement."
-    ];
+    chatMessages.innerHTML = "";
 
-    const firstMessage = randomItem(formats);
-
-    if (initialMessage) {
-      initialMessage.textContent = firstMessage;
+    if (initialClientMessage) {
+      initialClientMessage.textContent = opening;
     }
+
+    addChatMessage("Marc", opening, "client-message");
 
     if (clientDifficulty) {
       clientDifficulty.textContent =
-        "Niveau : " + difficultyNames[currentDifficulty];
+        "Niveau : " + difficultyLabels[difficulty];
     }
 
-    // Réinitialiser la conversation.
-
-    chatMessages.innerHTML = "";
-    addChatMessage("Marc", firstMessage, "client-message");
-
-    messageInput.value = "";
-    lastClientReply = -1;
-
-    // Fermer la fenêtre de préparation.
-
-    if (modal) {
-      modal.hidden = true;
-    }
-
-    // Afficher l'espace de conversation.
+    if (modal) modal.hidden = true;
 
     document.querySelectorAll(".page-view").forEach(page => {
       page.hidden = true;
     });
 
-    workspace.hidden = false;
+    if (workspace) workspace.hidden = false;
 
     if (pageTitle) {
       pageTitle.textContent = "Simulation en cours";
     }
 
-    workspace.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-
-    console.log("Nouvelle simulation :", scenario, currentDifficulty);
+    messageInput.value = "";
+    messageInput.focus();
 
   });
 
-  // Réponse de Marc après chaque message de l'agent.
+  // Envoyer une réponse à Marc.
 
   chatForm.addEventListener("submit", (event) => {
 
     event.preventDefault();
 
-    const agentMessage = messageInput.value.trim();
+    const userMessage = messageInput.value.trim();
 
-    if (!agentMessage) return;
+    if (!userMessage) return;
 
-    addChatMessage("Vous", agentMessage, "agent-message");
+    const difficulty = difficultySelect.value;
+
+    addChatMessage("Vous", userMessage, "agent-message");
 
     messageInput.value = "";
 
-    const replies = clientReplies[currentDifficulty];
+    const reply = clientReplies[difficulty];
 
-    let replyIndex = Math.floor(Math.random() * replies.length);
-
-    // Éviter de répéter immédiatement la même réponse.
-
-    if (replies.length > 1 && replyIndex === lastClientReply) {
-      replyIndex = (replyIndex + 1) % replies.length;
-    }
-
-    lastClientReply = replyIndex;
-
-    const clientReply = replies[replyIndex];
+    const clientResponse = reply[
+      Math.floor(Math.random() * reply.length)
+    ];
 
     setTimeout(() => {
-      addChatMessage("Marc", clientReply, "client-message");
+      addChatMessage("Marc", clientResponse, "client-message");
     }, 650);
 
   });
 
-  // Terminer la conversation et revenir aux simulations.
+  // Terminer et revenir à la page des simulations.
 
   if (endButton) {
 
@@ -965,13 +990,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       workspace.hidden = true;
 
-      document.querySelectorAll(".page-view").forEach(page => {
-        page.hidden = page.id !== "page-simulations";
-      });
-
-      if (pageTitle) {
-        pageTitle.textContent = "Mes simulations";
-      }
+      document.getElementById("page-simulations").hidden = false;
 
       document.querySelectorAll(".nav-link").forEach(button => {
         button.classList.toggle(
@@ -980,25 +999,15 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       });
 
-      chatMessages.innerHTML = "";
-      messageInput.value = "";
+      if (pageTitle) {
+        pageTitle.textContent = "Mes simulations";
+      }
 
     });
 
   }
 
-  // Fermer la simulation si l'utilisateur change de page.
-
-  document.querySelectorAll("[data-page]").forEach(button => {
-
-    button.addEventListener("click", () => {
-      workspace.hidden = true;
-    });
-
-  });
-
-  console.log("Fonctionnement des simulations initialisé.");
+  console.log("Conversation avec Marc initialisée.");
 
 });
-
 
