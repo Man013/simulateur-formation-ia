@@ -2,10 +2,12 @@
 /* =========================================
    SIMULATEUR IA DE FORMATION
    APPLICATION JAVASCRIPT
-   VERSION ESPACE DE TRAVAIL + SUPABASE
+   VERSION CORRIGEE ET UNIFIEE
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
+
+  console.log("SIMULATEUR IA DE FORMATION : démarrage.");
 
   // =====================================
   // 1. ELEMENTS HTML
@@ -56,7 +58,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   } else {
 
-    console.error("Configuration Supabase manquante. Vérifiez supabase.js.");
+    console.error(
+      "Configuration Supabase manquante. Vérifiez supabase.js."
+    );
 
   }
 
@@ -76,11 +80,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (themeToggle) {
       themeToggle.setAttribute(
         "aria-label",
-        theme === "dark" ? "Activer le mode clair" : "Activer le mode sombre"
+        theme === "dark"
+          ? "Activer le mode clair"
+          : "Activer le mode sombre"
       );
     }
 
-    localStorage.setItem("simu-theme", theme);
+    try {
+      localStorage.setItem("simu-theme", theme);
+    } catch (error) {
+      console.warn("Impossible de mémoriser le thème.", error);
+    }
   }
 
   function toggleTheme() {
@@ -91,21 +101,21 @@ document.addEventListener("DOMContentLoaded", () => {
     applyTheme(currentTheme === "dark" ? "light" : "dark");
   }
 
-  const savedTheme = localStorage.getItem("simu-theme");
+  let savedTheme = "light";
+
+  try {
+    savedTheme = localStorage.getItem("simu-theme") || "light";
+  } catch (error) {
+    console.warn("Lecture du thème impossible.", error);
+  }
 
   applyTheme(savedTheme === "dark" ? "dark" : "light");
 
-  if (themeToggle) {
-    themeToggle.addEventListener("click", toggleTheme);
-  }
-
-  if (appThemeToggle) {
-    appThemeToggle.addEventListener("click", toggleTheme);
-  }
-
-  if (settingsThemeToggle) {
-    settingsThemeToggle.addEventListener("click", toggleTheme);
-  }
+  [themeToggle, appThemeToggle, settingsThemeToggle]
+    .filter(Boolean)
+    .forEach(button => {
+      button.addEventListener("click", toggleTheme);
+    });
 
   // =====================================
   // 4. AFFICHAGE DES MESSAGES
@@ -120,7 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // =====================================
-  // 5. FORMULAIRES CONNEXION / INSCRIPTION
+  // 5. CONNEXION / INSCRIPTION
   // =====================================
 
   function openLogin() {
@@ -156,10 +166,89 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // =====================================
-  // 6. CHARGEMENT DU PROFIL
+  // 6. NAVIGATION ENTRE LES PAGES
+  // =====================================
+
+  const pageTitles = {
+    dashboard: "Tableau de bord",
+    simulations: "Mes simulations",
+    scenarios: "Scénarios de formation",
+    team: "Gestion des membres",
+    statistics: "Statistiques",
+    notifications: "Notifications",
+    settings: "Paramètres",
+    help: "Centre d'aide"
+  };
+
+  function showPage(pageName) {
+
+    // Sécurité : empêcher un membre d'ouvrir les pages administrateur.
+    if (
+      currentProfile &&
+      currentProfile.role !== "admin" &&
+      ["team", "statistics"].includes(pageName)
+    ) {
+      pageName = "dashboard";
+    }
+
+    const selectedPage =
+      document.getElementById("page-" + pageName);
+
+    if (!selectedPage) {
+      console.warn("Page introuvable :", pageName);
+      return;
+    }
+
+    document.querySelectorAll(".page-view").forEach(page => {
+      page.hidden = true;
+    });
+
+    selectedPage.hidden = false;
+
+    const pageTitle = document.getElementById("pageTitle");
+
+    if (pageTitle) {
+      pageTitle.textContent =
+        pageTitles[pageName] || "Espace de formation";
+    }
+
+    document.querySelectorAll(".nav-link").forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.page === pageName
+      );
+    });
+
+    document.title =
+      (pageTitles[pageName] || "Formation") +
+      " | SIMULATEUR IA";
+  }
+
+  document.querySelectorAll("[data-page]").forEach(button => {
+
+    button.addEventListener("click", event => {
+
+      event.preventDefault();
+
+      const pageName = button.dataset.page;
+
+      if (pageName) {
+        showPage(pageName);
+      }
+
+    });
+
+  });
+
+  // =====================================
+  // 7. PROFIL UTILISATEUR
   // =====================================
 
   async function getUserProfile(userId) {
+
+    if (!supabaseClient) {
+      throw new Error("Connexion Supabase indisponible.");
+    }
 
     const { data: profile, error } = await supabaseClient
       .from("profiles")
@@ -177,7 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // =====================================
-  // 7. AFFICHAGE DE L'ESPACE DE TRAVAIL
+  // 8. AFFICHAGE DE L'ESPACE DE TRAVAIL
   // =====================================
 
   function displayWorkspace(user, profile) {
@@ -195,9 +284,9 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
 
     const roleLabel =
-      profile.role === "admin" ? "Administrateur" : "Membre";
-
-    // Afficher le nom et le rôle
+      profile.role === "admin"
+        ? "Administrateur"
+        : "Membre";
 
     const sidebarName = document.getElementById("sidebarName");
     const sidebarRole = document.getElementById("sidebarRole");
@@ -221,22 +310,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (rightUserName) rightUserName.textContent = fullName;
     if (rightUserRole) rightUserRole.textContent = roleLabel;
 
-    if (welcomeUserName) welcomeUserName.textContent = fullName;
+    if (welcomeUserName) {
+      welcomeUserName.textContent = fullName;
+    }
 
-    // Afficher les menus administrateur uniquement à l'admin
-
-    const adminNavigation = document.getElementById("adminNavigation");
+    const adminNavigation =
+      document.getElementById("adminNavigation");
 
     if (adminNavigation) {
       adminNavigation.hidden = profile.role !== "admin";
     }
 
-    // Afficher l'application
-
     if (authContainer) authContainer.hidden = true;
     if (appLayout) appLayout.hidden = false;
-
-    // Ouvrir le tableau de bord
 
     showPage("dashboard");
 
@@ -244,93 +330,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // =====================================
-  // 8. NAVIGATION ENTRE LES PAGES
-  // =====================================
-
-  const pageTitles = {
-    dashboard: "Tableau de bord",
-    simulations: "Mes simulations",
-    scenarios: "Scénarios de formation",
-    team: "Gestion des membres",
-    statistics: "Statistiques",
-    notifications: "Notifications",
-    settings: "Paramètres"
-  };
-
-  function showPage(pageName) {
-
-    const selectedPage =
-      document.getElementById("page-" + pageName);
-
-    if (!selectedPage) return;
-
-    // Masquer toutes les pages
-
-    document.querySelectorAll(".page-view").forEach(page => {
-      page.hidden = true;
-    });
-
-    // Afficher la page sélectionnée
-
-    selectedPage.hidden = false;
-
-    // Actualiser le titre
-
-    const pageTitle = document.getElementById("pageTitle");
-
-    if (pageTitle) {
-      pageTitle.textContent =
-        pageTitles[pageName] || "Espace de formation";
-    }
-
-    // Actualiser le menu actif
-
-    document.querySelectorAll(".nav-link").forEach(button => {
-      button.classList.toggle(
-        "active",
-        button.dataset.page === pageName
-      );
-    });
-
-    // Sécurité : un membre ne peut pas ouvrir les pages admin
-
-    if (
-      currentProfile &&
-      currentProfile.role !== "admin" &&
-      ["team", "statistics"].includes(pageName)
-    ) {
-      showPage("dashboard");
-      return;
-    }
-
-    // Mettre à jour le titre de l'onglet navigateur
-
-    document.title =
-      (pageTitles[pageName] || "Formation") +
-      " | SIMULATEUR IA";
-  }
-
-  document.querySelectorAll("[data-page]").forEach(button => {
-
-    button.addEventListener("click", () => {
-
-      const pageName = button.dataset.page;
-
-      if (pageName) {
-        showPage(pageName);
-      }
-
-    });
-
-  });
-
-  // =====================================
   // 9. INSCRIPTION SUPABASE
   // =====================================
 
   if (signupForm) {
 
-    signupForm.addEventListener("submit", async (event) => {
+    signupForm.addEventListener("submit", async event => {
 
       event.preventDefault();
 
@@ -342,17 +347,20 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const name =
-        document.getElementById("signupName").value.trim();
+      const nameInput = document.getElementById("signupName");
+      const emailInput = document.getElementById("signupEmail");
+      const passwordInput = document.getElementById("signupPassword");
+      const confirmInput = document.getElementById("confirmPassword");
 
-      const email =
-        document.getElementById("signupEmail").value.trim();
+      if (!nameInput || !emailInput || !passwordInput || !confirmInput) {
+        showMessage(signupMessage, "Un champ du formulaire est introuvable.");
+        return;
+      }
 
-      const password =
-        document.getElementById("signupPassword").value;
-
-      const confirmPassword =
-        document.getElementById("confirmPassword").value;
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const confirmPassword = confirmInput.value;
 
       if (!name || !email || !password || !confirmPassword) {
         showMessage(signupMessage, "Veuillez remplir tous les champs.");
@@ -418,7 +426,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
           showMessage(
             signupMessage,
-            "Inscription reçue. Vérifiez votre boîte e-mail."
+            "Inscription reçue. Vérifiez votre boîte e-mail.",
+            true
           );
 
         }
@@ -448,7 +457,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (loginForm) {
 
-    loginForm.addEventListener("submit", async (event) => {
+    loginForm.addEventListener("submit", async event => {
 
       event.preventDefault();
 
@@ -460,11 +469,16 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const email =
-        document.getElementById("loginEmail").value.trim();
+      const emailInput = document.getElementById("loginEmail");
+      const passwordInput = document.getElementById("loginPassword");
 
-      const password =
-        document.getElementById("loginPassword").value;
+      if (!emailInput || !passwordInput) {
+        showMessage(loginMessage, "Un champ de connexion est introuvable.");
+        return;
+      }
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
 
       if (!email || !password) {
         showMessage(
@@ -479,11 +493,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (submitButton) submitButton.disabled = true;
 
-      showMessage(
-        loginMessage,
-        "Connexion en cours...",
-        true
-      );
+      showMessage(loginMessage, "Connexion en cours...", true);
 
       try {
 
@@ -577,6 +587,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (error) {
 
         console.error("Erreur déconnexion :", error);
+
         alert("Impossible de se déconnecter : " + error.message);
 
       } finally {
@@ -624,131 +635,174 @@ document.addEventListener("DOMContentLoaded", () => {
 
     } catch (error) {
 
-      console.error("Restauration de session impossible :", error);
+      console.error(
+        "Restauration de session impossible :",
+        error
+      );
 
     }
 
   }
 
-  restoreSession();
-
   // =====================================
-  // 13. INITIALISATION
+  // 13. FENETRE DE PREPARATION
   // =====================================
 
-  console.log(
-    "SIMULATEUR IA DE FORMATION : application initialisée."
-  );
+  const simulationModal =
+    document.getElementById("simulationModal");
 
-});
+  const simulationModalOverlay =
+    document.getElementById("simulationModalOverlay");
 
+  const closeSimulationModal =
+    document.getElementById("closeSimulationModal");
 
-/* =========================================
-   GESTION DE LA FENÊTRE DE SIMULATION
-========================================= */
+  const cancelSimulation =
+    document.getElementById("cancelSimulation");
 
-const simulationModal = document.getElementById("simulationModal");
-const simulationModalOverlay = document.getElementById("simulationModalOverlay");
+  function openSimulationModal() {
 
-const closeSimulationModal = document.getElementById("closeSimulationModal");
-const cancelSimulation = document.getElementById("cancelSimulation");
+    if (simulationModal) {
+      simulationModal.hidden = false;
+    } else {
+      console.error("Fenêtre de préparation introuvable.");
+    }
 
-function openSimulationModal() {
-  if (simulationModal) {
-    simulationModal.hidden = false;
   }
-}
 
-function hideSimulationModal() {
-  if (simulationModal) {
-    simulationModal.hidden = true;
+  function hideSimulationModal() {
+
+    if (simulationModal) {
+      simulationModal.hidden = true;
+    }
+
   }
-}
 
-// Ouvrir avec les boutons Nouvelle simulation
-document.querySelectorAll(
-  '[data-open-scenario], #newSimulationButton, #startFirstSimulation'
-).forEach((button) => {
-  button.addEventListener("click", (event) => {
-    event.preventDefault();
-    openSimulationModal();
+  document.querySelectorAll(
+    '[data-open-scenario], #newSimulationButton, #startFirstSimulation'
+  ).forEach(button => {
+
+    button.addEventListener("click", event => {
+
+      event.preventDefault();
+      openSimulationModal();
+
+    });
+
   });
-});
 
-// Fermer avec la croix
-if (closeSimulationModal) {
-  closeSimulationModal.addEventListener("click", hideSimulationModal);
-}
-
-// Fermer avec Annuler
-if (cancelSimulation) {
-  cancelSimulation.addEventListener("click", hideSimulationModal);
-}
-
-// Fermer en cliquant sur le fond sombre
-if (simulationModalOverlay) {
-  simulationModalOverlay.addEventListener("click", hideSimulationModal);
-}
-
-// Fermer avec la touche Échap
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    hideSimulationModal();
+  if (closeSimulationModal) {
+    closeSimulationModal.addEventListener(
+      "click",
+      hideSimulationModal
+    );
   }
-});
 
-console.log("Fenêtre de préparation des simulations initialisée.");
+  if (cancelSimulation) {
+    cancelSimulation.addEventListener(
+      "click",
+      hideSimulationModal
+    );
+  }
 
+  if (simulationModalOverlay) {
+    simulationModalOverlay.addEventListener(
+      "click",
+      hideSimulationModal
+    );
+  }
 
-/* =========================================
-   14. FONCTIONNEMENT DE LA SIMULATION
-========================================= */
+  document.addEventListener("keydown", event => {
 
+    if (event.key === "Escape") {
+      hideSimulationModal();
+    }
 
-document.addEventListener("DOMContentLoaded", () => {
+  });
 
-  const setupForm = document.getElementById("simulationSetupForm");
-  const modal = document.getElementById("simulationModal");
-  const workspace = document.getElementById("simulationWorkspace");
-  const chatMessages = document.getElementById("chatMessages");
-  const chatForm = document.getElementById("simulationForm");
-  const messageInput = document.getElementById("simulationMessage");
-  const endButton = document.getElementById("endSimulation");
+  console.log("Fenêtre de préparation des simulations initialisée.");
 
-  // Éléments de la page des résultats
-  const evaluationWorkspace = document.getElementById("evaluationWorkspace");
-  const backToSimulations = document.getElementById("backToSimulations");
+  // =====================================
+  // 14. ELEMENTS DE LA SIMULATION
+  // =====================================
 
-  const globalScore = document.getElementById("globalScore");
-  const scoreMessage = document.getElementById("scoreMessage");
+  const setupForm =
+    document.getElementById("simulationSetupForm");
 
-  const empathyScore = document.getElementById("empathyScore");
-  const listeningScore = document.getElementById("listeningScore");
-  const communicationScore = document.getElementById("communicationScore");
-  const objectionScore = document.getElementById("objectionScore");
-  const solutionScore = document.getElementById("solutionScore");
+  const workspace =
+    document.getElementById("simulationWorkspace");
 
-  const strengthsFeedback = document.getElementById("strengthsFeedback");
-  const improvementsFeedback = document.getElementById("improvementsFeedback");
+  const chatMessages =
+    document.getElementById("chatMessages");
 
-  // Historique réel des échanges de la simulation
+  const chatForm =
+    document.getElementById("simulationForm");
+
+  const messageInput =
+    document.getElementById("simulationMessage");
+
+  const endButton =
+    document.getElementById("endSimulation");
+
+  const evaluationWorkspace =
+    document.getElementById("evaluationWorkspace");
+
+  const backToSimulations =
+    document.getElementById("backToSimulations");
+
+  const globalScore =
+    document.getElementById("globalScore");
+
+  const scoreMessage =
+    document.getElementById("scoreMessage");
+
+  const empathyScore =
+    document.getElementById("empathyScore");
+
+  const listeningScore =
+    document.getElementById("listeningScore");
+
+  const communicationScore =
+    document.getElementById("communicationScore");
+
+  const objectionScore =
+    document.getElementById("objectionScore");
+
+  const solutionScore =
+    document.getElementById("solutionScore");
+
+  const strengthsFeedback =
+    document.getElementById("strengthsFeedback");
+
+  const improvementsFeedback =
+    document.getElementById("improvementsFeedback");
+
+  const scenarioSelect =
+    document.getElementById("simulationScenario");
+
+  const difficultySelect =
+    document.getElementById("simulationDifficulty");
+
+  const clientDifficulty =
+    document.getElementById("clientDifficulty");
+
+  const initialClientMessage =
+    document.getElementById("initialClientMessage");
+
+  const pageTitle =
+    document.getElementById("pageTitle");
+
+  // =====================================
+  // 15. DONNEES DE LA SIMULATION
+  // =====================================
+
   let conversationHistory = [];
 
-  // Situation et difficulté actuellement sélectionnées
   let activeScenario = "";
   let activeDifficulty = "";
 
-  const scenarioSelect = document.getElementById("simulationScenario");
-  const difficultySelect = document.getElementById("simulationDifficulty");
-
-  const clientDifficulty = document.getElementById("clientDifficulty");
-  const initialClientMessage = document.getElementById("initialClientMessage");
-  const pageTitle = document.getElementById("pageTitle");
-
-  if (!setupForm || !workspace || !chatForm || !chatMessages) {
-    console.error("Éléments de simulation introuvables.");
-    return;
-  }
+  let previousClientReplies = {};
+  let previousOpening = {};
 
   const difficultyLabels = {
     facile: "Facile",
@@ -756,8 +810,9 @@ document.addEventListener("DOMContentLoaded", () => {
     difficile: "Difficile"
   };
 
-  // Messages d'ouverture de Marc.
-  // Chaque situation possède plusieurs formulations.
+  // =====================================
+  // 16. MESSAGES D'OUVERTURE DE MARC
+  // =====================================
 
   const openingMessages = {
 
@@ -853,7 +908,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   };
 
-  // Réactions de Marc après les réponses du participant.
+  // =====================================
+  // 17. REPONSES DE MARC
+  // =====================================
 
   const clientReplies = {
 
@@ -883,34 +940,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
   };
 
-   // Mémoriser la dernière réponse de Marc selon la difficulté.
-const previousClientReplies = {};
+  // =====================================
+  // 18. CHOIX ALEATOIRE SANS REPETITION
+  // =====================================
 
-  const previousOpening = {};
+  function randomMessage(messages, key, memory) {
 
-  function randomMessage(messages, key) {
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return "";
+    }
 
-    if (messages.length === 1) return messages[0];
+    if (messages.length === 1) {
+      return messages[0];
+    }
 
     let index;
 
     do {
       index = Math.floor(Math.random() * messages.length);
-    } while (index === previousOpening[key]);
+    } while (index === memory[key]);
 
-    previousOpening[key] = index;
+    memory[key] = index;
 
     return messages[index];
   }
 
-  
-function addChatMessage(author, message, type) {
+  // =====================================
+  // 19. AJOUTER UN MESSAGE A LA CONVERSATION
+  // =====================================
 
-    // Enregistrer le véritable échange pour l'évaluation
+  function addChatMessage(author, message, type) {
+
+    if (!chatMessages) return;
+
     conversationHistory.push({
-      author: author,
-      message: message,
-      type: type,
+      author,
+      message,
+      type,
       timestamp: Date.now()
     });
 
@@ -919,7 +985,9 @@ function addChatMessage(author, message, type) {
 
     const avatar = document.createElement("div");
     avatar.className = "message-avatar";
-    avatar.textContent = type === "client-message" ? "👨" : "🙂";
+
+    avatar.textContent =
+      type === "client-message" ? "👨" : "🙂";
 
     const content = document.createElement("div");
     content.className = "message-content";
@@ -938,299 +1006,457 @@ function addChatMessage(author, message, type) {
     messageElement.appendChild(content);
 
     chatMessages.appendChild(messageElement);
+
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
-   
-function analyzeSimulation() {
+  // =====================================
+  // 20. ANALYSE PEDAGOGIQUE
+  // =====================================
 
-  const agentMessages = conversationHistory
-    .filter(item => item.type === "agent-message")
-    .map(item => item.message);
+  function analyzeSimulation() {
 
-  const fullText = agentMessages.join(" ").toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+    const agentMessages = conversationHistory
+      .filter(item => item.type === "agent-message")
+      .map(item => item.message);
 
-  const countMatches = (patterns) => {
-    return patterns.filter(pattern => pattern.test(fullText)).length;
-  };
+    const fullText = agentMessages
+      .join(" ")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
 
-  const clamp = (score, max) => Math.min(max, Math.max(0, score));
+    const countMatches = patterns => {
+      return patterns.filter(pattern => pattern.test(fullText)).length;
+    };
 
-  // 1. Empathie et compréhension — 25 points
-  const empathyCues = [
-    /je comprends/,
-    /je suis desole/,
-    /je regrette/,
-    /je comprends votre/,
-    /votre mecontentement/,
-    /je mesure votre/
-  ];
+    const clamp = (score, max) => {
+      return Math.min(max, Math.max(0, score));
+    };
 
-  const empathy = clamp(countMatches(empathyCues) * 5, 25);
+    // 1. Empathie et compréhension — 25 points
 
-  // 2. Écoute et analyse — 20 points
-  const listeningCues = [
-    /si je comprends bien/,
-    /vous indiquez/,
-    /vous expliquez/,
-    /votre probleme/,
-    /votre demande/,
-    /pouvez-vous preciser/,
-    /pourriez-vous m'expliquer/
-  ];
+    const empathyCues = [
+      /je comprends/,
+      /je suis desole/,
+      /je regrette/,
+      /votre mecontentement/,
+      /je mesure votre/,
+      /je comprends votre/
+    ];
 
-  const listening = clamp(countMatches(listeningCues) * 4, 20);
+    const empathy = clamp(
+      countMatches(empathyCues) * 5,
+      25
+    );
 
-  // 3. Communication professionnelle — 20 points
-  const communicationCues = [
-    /bonjour/,
-    /merci/,
-    /s'il vous plait/,
-    /je vous remercie/,
-    /je reste a votre disposition/,
-    /cordialement/,
-    /je vous prie/
-  ];
+    // 2. Écoute et analyse — 20 points
 
-  const communication = clamp(countMatches(communicationCues) * 4, 20);
+    const listeningCues = [
+      /si je comprends bien/,
+      /vous indiquez/,
+      /vous expliquez/,
+      /votre probleme/,
+      /votre demande/,
+      /pouvez-vous preciser/,
+      /pourriez-vous m'expliquer/
+    ];
 
-  // 4. Gestion des objections — 15 points
-  const objectionCues = [
-    /je comprends votre inquietude/,
-    /je comprends votre frustration/,
-    /vous avez raison/,
-    /permettez-moi de vous expliquer/,
-    /je vais clarifier/,
-    /je prends en compte/
-  ];
+    const listening = clamp(
+      countMatches(listeningCues) * 4,
+      20
+    );
 
-  const objection = clamp(countMatches(objectionCues) * 3, 15);
+    // 3. Communication professionnelle — 20 points
 
-  // 5. Recherche de solution — 20 points
-  const solutionCues = [
-    /je vous propose/,
-    /nous allons/,
-    /je vais verifier/,
-    /je vais faire le necessaire/,
-    /une solution/,
-    /dans les meilleurs delais/,
-    /je m'engage/,
-    /voici ce que je peux faire/
-  ];
+    const communicationCues = [
+      /bonjour/,
+      /merci/,
+      /s'il vous plait/,
+      /je vous remercie/,
+      /je reste a votre disposition/,
+      /cordialement/,
+      /je vous prie/
+    ];
 
-  const solution = clamp(countMatches(solutionCues) * 3, 20);
+    const communication = clamp(
+      countMatches(communicationCues) * 4,
+      20
+    );
 
-  const total = empathy + listening + communication + objection + solution;
+    // 4. Gestion des objections — 15 points
 
-  let message;
+    const objectionCues = [
+      /je comprends votre inquietude/,
+      /je comprends votre frustration/,
+      /vous avez raison/,
+      /permettez-moi de vous expliquer/,
+      /je vais clarifier/,
+      /je prends en compte/
+    ];
 
-  if (total >= 85) {
-    message = "Excellent travail ! Votre gestion de la relation client est très satisfaisante.";
-  } else if (total >= 70) {
-    message = "Bon travail ! Quelques points peuvent encore être améliorés.";
-  } else if (total >= 50) {
-    message = "Résultat encourageant. Continuez à travailler vos techniques de communication.";
-  } else {
-    message = "Des progrès sont nécessaires. Entraînez-vous à mieux écouter et accompagner le client.";
+    const objection = clamp(
+      countMatches(objectionCues) * 3,
+      15
+    );
+
+    // 5. Recherche de solution — 20 points
+
+    const solutionCues = [
+      /je vous propose/,
+      /nous allons/,
+      /je vais verifier/,
+      /je vais faire le necessaire/,
+      /une solution/,
+      /dans les meilleurs delais/,
+      /je m'engage/,
+      /voici ce que je peux faire/
+    ];
+
+    const solution = clamp(
+      countMatches(solutionCues) * 3,
+      20
+    );
+
+    const total =
+      empathy +
+      listening +
+      communication +
+      objection +
+      solution;
+
+    let message;
+
+    if (total >= 85) {
+      message =
+        "Excellent travail ! Votre gestion de la relation client est très satisfaisante.";
+    } else if (total >= 70) {
+      message =
+        "Bon travail ! Quelques points peuvent encore être améliorés.";
+    } else if (total >= 50) {
+      message =
+        "Résultat encourageant. Continuez à travailler vos techniques de communication.";
+    } else {
+      message =
+        "Des progrès sont nécessaires. Entraînez-vous à mieux écouter et accompagner le client.";
+    }
+
+    return {
+      total,
+      empathy,
+      listening,
+      communication,
+      objection,
+      solution,
+      message
+    };
   }
 
-  return {
-    total,
-    empathy,
-    listening,
-    communication,
-    objection,
-    solution,
-    message
-  };
-}
+  // =====================================
+  // 21. RETOURS PEDAGOGIQUES
+  // =====================================
 
-  // Démarrer une nouvelle simulation.
+  function buildFeedback(results) {
 
-  setupForm.addEventListener("submit", (event) => {
+    const criteria = [
+      {
+        name: "Empathie et compréhension",
+        score: results.empathy,
+        max: 25,
+        advice: "Reconnaissez davantage les émotions du client et montrez que vous comprenez son mécontentement."
+      },
+      {
+        name: "Écoute et analyse",
+        score: results.listening,
+        max: 20,
+        advice: "Reformulez la demande du client et posez des questions pour mieux comprendre son problème."
+      },
+      {
+        name: "Communication professionnelle",
+        score: results.communication,
+        max: 20,
+        advice: "Soignez vos formules de politesse et privilégiez un langage clair, respectueux et professionnel."
+      },
+      {
+        name: "Gestion des objections",
+        score: results.objection,
+        max: 15,
+        advice: "Répondez calmement aux objections, reconnaissez les préoccupations du client et expliquez votre démarche."
+      },
+      {
+        name: "Recherche de solution",
+        score: results.solution,
+        max: 20,
+        advice: "Proposez des actions concrètes, expliquez les prochaines étapes et précisez les délais lorsque vous les connaissez."
+      }
+    ];
 
-    event.preventDefault();
-
-    const scenario = scenarioSelect.value;
-    const difficulty = difficultySelect.value;
-
-    if (!openingMessages[scenario] || !openingMessages[scenario][difficulty]) {
-      alert("Veuillez choisir une situation et une difficulté valides.");
-      return;
-    }
-
-   // Mémoriser les choix de cette simulation
-activeScenario = scenario;
-activeDifficulty = difficulty;
-
-// Réinitialiser l'historique pour cette nouvelle simulation
-conversationHistory = [];
-
-// Masquer les anciens résultats
-if (evaluationWorkspace) {
-  evaluationWorkspace.hidden = true;
-}
-     
-    const opening = randomMessage(
-      openingMessages[scenario][difficulty],
-      scenario + "-" + difficulty
+    const sorted = [...criteria].sort(
+      (a, b) => b.score / b.max - a.score / a.max
     );
 
-    chatMessages.innerHTML = "";
+    const strengths = sorted
+      .filter(item => item.score / item.max >= 0.6)
+      .map(item => item.name);
 
-    if (initialClientMessage) {
-      initialClientMessage.textContent = opening;
-    }
+    const weaknesses = [...criteria]
+      .sort((a, b) => a.score / a.max - b.score / b.max)
+      .filter(item => item.score / item.max < 0.7);
 
-    addChatMessage("Marc", opening, "client-message");
+    const strengthText = strengths.length
+      ? "Points positifs : " + strengths.join(", ") + "."
+      : "Vous devez encore consolider les cinq compétences évaluées.";
 
-    if (clientDifficulty) {
-      clientDifficulty.textContent =
-        "Niveau : " + difficultyLabels[difficulty];
-    }
+    const improvementText = weaknesses.length
+      ? weaknesses
+          .map(item => item.name + " : " + item.advice)
+          .join(" ")
+      : "Continuez à maintenir ce niveau sur l'ensemble des compétences.";
 
-    if (modal) modal.hidden = true;
+    return {
+      strengths: strengthText,
+      improvements: improvementText
+    };
+  }
 
-    document.querySelectorAll(".page-view").forEach(page => {
-      page.hidden = true;
+  // =====================================
+  // 22. DEMARRER UNE NOUVELLE SIMULATION
+  // =====================================
+
+  if (setupForm && workspace && chatForm && chatMessages) {
+
+    setupForm.addEventListener("submit", event => {
+
+      event.preventDefault();
+
+      if (!scenarioSelect || !difficultySelect || !messageInput) {
+        alert("Certains éléments du formulaire de simulation sont introuvables.");
+        return;
+      }
+
+      const scenario = scenarioSelect.value;
+      const difficulty = difficultySelect.value;
+
+      if (
+        !openingMessages[scenario] ||
+        !openingMessages[scenario][difficulty]
+      ) {
+        alert("Veuillez choisir une situation et une difficulté valides.");
+        return;
+      }
+
+      activeScenario = scenario;
+      activeDifficulty = difficulty;
+
+      conversationHistory = [];
+
+      if (evaluationWorkspace) {
+        evaluationWorkspace.hidden = true;
+      }
+
+      const opening = randomMessage(
+        openingMessages[scenario][difficulty],
+        scenario + "-" + difficulty,
+        previousOpening
+      );
+
+      chatMessages.innerHTML = "";
+
+      if (initialClientMessage) {
+        initialClientMessage.textContent = opening;
+      }
+
+      addChatMessage("Marc", opening, "client-message");
+
+      if (clientDifficulty) {
+        clientDifficulty.textContent =
+          "Niveau : " + difficultyLabels[difficulty];
+      }
+
+      if (simulationModal) {
+        simulationModal.hidden = true;
+      }
+
+      document.querySelectorAll(".page-view").forEach(page => {
+        page.hidden = true;
+      });
+
+      workspace.hidden = false;
+
+      if (pageTitle) {
+        pageTitle.textContent = "Simulation en cours";
+      }
+
+      messageInput.value = "";
+      messageInput.focus();
+
+      console.log(
+        "Nouvelle simulation :",
+        activeScenario,
+        activeDifficulty
+      );
+
     });
 
-    if (workspace) workspace.hidden = false;
+  } else {
 
-    if (pageTitle) {
-      pageTitle.textContent = "Simulation en cours";
-    }
-
-    messageInput.value = "";
-    messageInput.focus();
-
-  });
-
-  // Envoyer une réponse à Marc.
-
-  chatForm.addEventListener("submit", (event) => {
-
-    event.preventDefault();
-
-    const userMessage = messageInput.value.trim();
-
-    if (!userMessage) return;
-
-    const difficulty = difficultySelect.value;
-
-    addChatMessage("Vous", userMessage, "agent-message");
-
-    messageInput.value = "";
-
-   
-const reply = clientReplies[difficulty];
-
-const availableReplies = reply.filter(
-  message => message !== previousClientReplies[difficulty]
-);
-
-const clientResponse = availableReplies[
-  Math.floor(Math.random() * availableReplies.length)
-];
-
-// Mémoriser la réponse envoyée par Marc
-previousClientReplies[difficulty] = clientResponse;
-
-
-    setTimeout(() => {
-      addChatMessage("Marc", clientResponse, "client-message");
-    }, 650);
-
-  });
-
-  // Terminer et revenir à la page des simulations.
-
-  
-// Terminer la simulation et afficher l'évaluation.
-
-if (endButton) {
-
-  endButton.addEventListener("click", () => {
-
-    // Vérifier que le participant a répondu
-    const agentMessages = conversationHistory.filter(
-      item => item.type === "agent-message"
+    console.warn(
+      "Simulation non initialisée : vérifiez les identifiants HTML du formulaire."
     );
 
-    if (agentMessages.length === 0) {
-      alert("Veuillez répondre au client avant de terminer la simulation.");
-      return;
-    }
+  }
 
-    // Calculer les résultats
-    const results = analyzeSimulation();
+  // =====================================
+  // 23. REPONDRE A MARC
+  // =====================================
 
-    // Afficher les scores
-    if (globalScore) {
-      globalScore.textContent = results.total + "/100";
-    }
+  if (chatForm && messageInput) {
 
-    if (scoreMessage) {
-      scoreMessage.textContent = results.message;
-    }
+    chatForm.addEventListener("submit", event => {
 
-    if (empathyScore) {
-      empathyScore.textContent = results.empathy + "/25";
-    }
+      event.preventDefault();
 
-    if (listeningScore) {
-      listeningScore.textContent = results.listening + "/20";
-    }
+      const userMessage = messageInput.value.trim();
 
-    if (communicationScore) {
-      communicationScore.textContent = results.communication + "/20";
-    }
+      if (!userMessage) return;
 
-    if (objectionScore) {
-      objectionScore.textContent = results.objection + "/15";
-    }
+      if (!activeDifficulty || !clientReplies[activeDifficulty]) {
+        console.error("Aucune difficulté de simulation sélectionnée.");
+        return;
+      }
 
-    if (solutionScore) {
-      solutionScore.textContent = results.solution + "/20";
-    }
+      addChatMessage(
+        "Vous",
+        userMessage,
+        "agent-message"
+      );
 
-    // Préparer les premiers retours pédagogiques
-    if (strengthsFeedback) {
-      strengthsFeedback.textContent =
-        "Votre score total est de " + results.total +
-        "/100. Consultez les critères pour identifier vos points forts.";
-    }
+      messageInput.value = "";
 
-    if (improvementsFeedback) {
-      improvementsFeedback.textContent =
-        "Pour progresser, travaillez les critères dont le score est le plus faible.";
-    }
+      const replies = clientReplies[activeDifficulty];
 
-    // Masquer la conversation et les pages principales
-    workspace.hidden = true;
+      const previousReply =
+        previousClientReplies[activeDifficulty];
 
-    document.querySelectorAll(".page-view").forEach(page => {
-      page.hidden = true;
+      const availableReplies = replies.filter(
+        message => message !== previousReply
+      );
+
+      const clientResponse = availableReplies[
+        Math.floor(Math.random() * availableReplies.length)
+      ];
+
+      previousClientReplies[activeDifficulty] = clientResponse;
+
+      setTimeout(() => {
+
+        // Ne pas ajouter une réponse si la simulation est terminée.
+        if (workspace && !workspace.hidden) {
+          addChatMessage(
+            "Marc",
+            clientResponse,
+            "client-message"
+          );
+        }
+
+      }, 650);
+
     });
 
-    // Afficher les résultats
-    if (evaluationWorkspace) {
-      evaluationWorkspace.hidden = false;
-    }
+  }
 
-    // Mettre à jour le titre
-    if (pageTitle) {
-      pageTitle.textContent = "Résultats de la simulation";
-    }
+  // =====================================
+  // 24. TERMINER ET EVALUER
+  // =====================================
 
-  });
+  if (endButton) {
 
-}
+    endButton.addEventListener("click", () => {
 
-   
-  // Retourner à la liste des simulations depuis les résultats.
+      const agentMessages = conversationHistory.filter(
+        item => item.type === "agent-message"
+      );
+
+      if (agentMessages.length === 0) {
+        alert(
+          "Veuillez répondre au client avant de terminer la simulation."
+        );
+        return;
+      }
+
+      const results = analyzeSimulation();
+
+      // Afficher le score global
+
+      if (globalScore) {
+        globalScore.textContent = results.total + "/100";
+      }
+
+      if (scoreMessage) {
+        scoreMessage.textContent = results.message;
+      }
+
+      // Afficher les scores par critère
+
+      if (empathyScore) {
+        empathyScore.textContent = results.empathy + "/25";
+      }
+
+      if (listeningScore) {
+        listeningScore.textContent = results.listening + "/20";
+      }
+
+      if (communicationScore) {
+        communicationScore.textContent = results.communication + "/20";
+      }
+
+      if (objectionScore) {
+        objectionScore.textContent = results.objection + "/15";
+      }
+
+      if (solutionScore) {
+        solutionScore.textContent = results.solution + "/20";
+      }
+
+      // Générer les retours pédagogiques
+
+      const feedback = buildFeedback(results);
+
+      if (strengthsFeedback) {
+        strengthsFeedback.textContent = feedback.strengths;
+      }
+
+      if (improvementsFeedback) {
+        improvementsFeedback.textContent = feedback.improvements;
+      }
+
+      // Afficher les résultats
+
+      workspace.hidden = true;
+
+      document.querySelectorAll(".page-view").forEach(page => {
+        page.hidden = true;
+      });
+
+      if (evaluationWorkspace) {
+        evaluationWorkspace.hidden = false;
+      } else {
+        console.error("La zone des résultats est introuvable.");
+      }
+
+      if (pageTitle) {
+        pageTitle.textContent = "Résultats de la simulation";
+      }
+
+      console.log("Évaluation terminée :", results);
+
+    });
+
+  }
+
+  // =====================================
+  // 25. RETOUR AUX SIMULATIONS
+  // =====================================
 
   if (backToSimulations) {
 
@@ -1244,17 +1470,20 @@ if (endButton) {
         page.hidden = true;
       });
 
-      const simulationsPage = document.getElementById("page-simulations");
+      const simulationsPage =
+        document.getElementById("page-simulations");
 
       if (simulationsPage) {
         simulationsPage.hidden = false;
       }
 
       document.querySelectorAll(".nav-link").forEach(button => {
+
         button.classList.toggle(
           "active",
           button.dataset.page === "simulations"
         );
+
       });
 
       if (pageTitle) {
@@ -1265,8 +1494,18 @@ if (endButton) {
 
   }
 
+  // =====================================
+  // 26. RESTAURATION DE SESSION
+  // =====================================
 
-  console.log("Conversation avec Marc initialisée.");
+  restoreSession();
+
+  console.log(
+    "Conversation avec Marc initialisée."
+  );
+
+  console.log(
+    "SIMULATEUR IA DE FORMATION : application initialisée."
+  );
 
 });
-
