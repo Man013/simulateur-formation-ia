@@ -1217,6 +1217,42 @@ if (endButton) {
 
 }
 
+   
+  // Retourner à la liste des simulations depuis les résultats.
+
+  if (backToSimulations) {
+
+    backToSimulations.addEventListener("click", () => {
+
+      if (evaluationWorkspace) {
+        evaluationWorkspace.hidden = true;
+      }
+
+      document.querySelectorAll(".page-view").forEach(page => {
+        page.hidden = true;
+      });
+
+      const simulationsPage = document.getElementById("page-simulations");
+
+      if (simulationsPage) {
+        simulationsPage.hidden = false;
+      }
+
+      document.querySelectorAll(".nav-link").forEach(button => {
+        button.classList.toggle(
+          "active",
+          button.dataset.page === "simulations"
+        );
+      });
+
+      if (pageTitle) {
+        pageTitle.textContent = "Mes simulations";
+      }
+
+    });
+
+  }
+
 
   console.log("Conversation avec Marc initialisée.");
 
