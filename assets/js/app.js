@@ -1135,28 +1135,88 @@ if (evaluationWorkspace) {
 
   // Terminer et revenir à la page des simulations.
 
-  if (endButton) {
+  
+// Terminer la simulation et afficher l'évaluation.
 
-    endButton.addEventListener("click", () => {
+if (endButton) {
 
-      workspace.hidden = true;
+  endButton.addEventListener("click", () => {
 
-      document.getElementById("page-simulations").hidden = false;
+    // Vérifier que le participant a répondu
+    const agentMessages = conversationHistory.filter(
+      item => item.type === "agent-message"
+    );
 
-      document.querySelectorAll(".nav-link").forEach(button => {
-        button.classList.toggle(
-          "active",
-          button.dataset.page === "simulations"
-        );
-      });
+    if (agentMessages.length === 0) {
+      alert("Veuillez répondre au client avant de terminer la simulation.");
+      return;
+    }
 
-      if (pageTitle) {
-        pageTitle.textContent = "Mes simulations";
-      }
+    // Calculer les résultats
+    const results = analyzeSimulation();
 
+    // Afficher les scores
+    if (globalScore) {
+      globalScore.textContent = results.total + "/100";
+    }
+
+    if (scoreMessage) {
+      scoreMessage.textContent = results.message;
+    }
+
+    if (empathyScore) {
+      empathyScore.textContent = results.empathy + "/25";
+    }
+
+    if (listeningScore) {
+      listeningScore.textContent = results.listening + "/20";
+    }
+
+    if (communicationScore) {
+      communicationScore.textContent = results.communication + "/20";
+    }
+
+    if (objectionScore) {
+      objectionScore.textContent = results.objection + "/15";
+    }
+
+    if (solutionScore) {
+      solutionScore.textContent = results.solution + "/20";
+    }
+
+    // Préparer les premiers retours pédagogiques
+    if (strengthsFeedback) {
+      strengthsFeedback.textContent =
+        "Votre score total est de " + results.total +
+        "/100. Consultez les critères pour identifier vos points forts.";
+    }
+
+    if (improvementsFeedback) {
+      improvementsFeedback.textContent =
+        "Pour progresser, travaillez les critères dont le score est le plus faible.";
+    }
+
+    // Masquer la conversation et les pages principales
+    workspace.hidden = true;
+
+    document.querySelectorAll(".page-view").forEach(page => {
+      page.hidden = true;
     });
 
-  }
+    // Afficher les résultats
+    if (evaluationWorkspace) {
+      evaluationWorkspace.hidden = false;
+    }
+
+    // Mettre à jour le titre
+    if (pageTitle) {
+      pageTitle.textContent = "Résultats de la simulation";
+    }
+
+  });
+
+}
+
 
   console.log("Conversation avec Marc initialisée.");
 
