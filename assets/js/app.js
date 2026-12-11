@@ -938,6 +938,111 @@ function addChatMessage(author, message, type) {
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
+   
+function analyzeSimulation() {
+
+  const agentMessages = conversationHistory
+    .filter(item => item.type === "agent-message")
+    .map(item => item.message);
+
+  const fullText = agentMessages.join(" ").toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  const countMatches = (patterns) => {
+    return patterns.filter(pattern => pattern.test(fullText)).length;
+  };
+
+  const clamp = (score, max) => Math.min(max, Math.max(0, score));
+
+  // 1. Empathie et compréhension — 25 points
+  const empathyCues = [
+    /je comprends/,
+    /je suis desole/,
+    /je regrette/,
+    /je comprends votre/,
+    /votre mecontentement/,
+    /je mesure votre/
+  ];
+
+  const empathy = clamp(countMatches(empathyCues) * 5, 25);
+
+  // 2. Écoute et analyse — 20 points
+  const listeningCues = [
+    /si je comprends bien/,
+    /vous indiquez/,
+    /vous expliquez/,
+    /votre probleme/,
+    /votre demande/,
+    /pouvez-vous preciser/,
+    /pourriez-vous m'expliquer/
+  ];
+
+  const listening = clamp(countMatches(listeningCues) * 4, 20);
+
+  // 3. Communication professionnelle — 20 points
+  const communicationCues = [
+    /bonjour/,
+    /merci/,
+    /s'il vous plait/,
+    /je vous remercie/,
+    /je reste a votre disposition/,
+    /cordialement/,
+    /je vous prie/
+  ];
+
+  const communication = clamp(countMatches(communicationCues) * 4, 20);
+
+  // 4. Gestion des objections — 15 points
+  const objectionCues = [
+    /je comprends votre inquietude/,
+    /je comprends votre frustration/,
+    /vous avez raison/,
+    /permettez-moi de vous expliquer/,
+    /je vais clarifier/,
+    /je prends en compte/
+  ];
+
+  const objection = clamp(countMatches(objectionCues) * 3, 15);
+
+  // 5. Recherche de solution — 20 points
+  const solutionCues = [
+    /je vous propose/,
+    /nous allons/,
+    /je vais verifier/,
+    /je vais faire le necessaire/,
+    /une solution/,
+    /dans les meilleurs delais/,
+    /je m'engage/,
+    /voici ce que je peux faire/
+  ];
+
+  const solution = clamp(countMatches(solutionCues) * 3, 20);
+
+  const total = empathy + listening + communication + objection + solution;
+
+  let message;
+
+  if (total >= 85) {
+    message = "Excellent travail ! Votre gestion de la relation client est très satisfaisante.";
+  } else if (total >= 70) {
+    message = "Bon travail ! Quelques points peuvent encore être améliorés.";
+  } else if (total >= 50) {
+    message = "Résultat encourageant. Continuez à travailler vos techniques de communication.";
+  } else {
+    message = "Des progrès sont nécessaires. Entraînez-vous à mieux écouter et accompagner le client.";
+  }
+
+  return {
+    total,
+    empathy,
+    listening,
+    communication,
+    objection,
+    solution,
+    message
+  };
+}
 
   // Démarrer une nouvelle simulation.
 
