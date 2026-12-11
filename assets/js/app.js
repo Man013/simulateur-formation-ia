@@ -641,3 +641,61 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
 });
+
+
+/* =========================================
+   GESTION DE LA FENÊTRE DE SIMULATION
+========================================= */
+
+const simulationModal = document.getElementById("simulationModal");
+const simulationModalOverlay = document.getElementById("simulationModalOverlay");
+
+const closeSimulationModal = document.getElementById("closeSimulationModal");
+const cancelSimulation = document.getElementById("cancelSimulation");
+
+function openSimulationModal() {
+  if (simulationModal) {
+    simulationModal.hidden = false;
+  }
+}
+
+function hideSimulationModal() {
+  if (simulationModal) {
+    simulationModal.hidden = true;
+  }
+}
+
+// Ouvrir avec les boutons Nouvelle simulation
+document.querySelectorAll(
+  '[data-open-scenario], #newSimulationButton, #startFirstSimulation'
+).forEach((button) => {
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    openSimulationModal();
+  });
+});
+
+// Fermer avec la croix
+if (closeSimulationModal) {
+  closeSimulationModal.addEventListener("click", hideSimulationModal);
+}
+
+// Fermer avec Annuler
+if (cancelSimulation) {
+  cancelSimulation.addEventListener("click", hideSimulationModal);
+}
+
+// Fermer en cliquant sur le fond sombre
+if (simulationModalOverlay) {
+  simulationModalOverlay.addEventListener("click", hideSimulationModal);
+}
+
+// Fermer avec la touche Échap
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    hideSimulationModal();
+  }
+});
+
+console.log("Fenêtre de préparation des simulations initialisée.");
+
