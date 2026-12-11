@@ -675,6 +675,77 @@
 
     </aside>
 
+    
+    <!-- FENÊTRE DE PRÉPARATION D'UNE SIMULATION -->
+
+    <div class="simulation-modal" id="simulationModal" hidden>
+      <div class="simulation-modal-overlay" id="simulationModalOverlay"></div>
+
+      <section class="simulation-modal-card" role="dialog"
+        aria-modal="true" aria-labelledby="simulationModalTitle">
+
+        <div class="modal-header">
+          <div>
+            <span class="modal-eyebrow">ESPACE D'ENTRAÎNEMENT</span>
+            <h2 id="simulationModalTitle">Nouvelle simulation</h2>
+            <p>Préparez votre prochain exercice avec votre client virtuel.</p>
+          </div>
+
+          <button type="button" class="modal-close"
+            id="closeSimulationModal" aria-label="Fermer">
+            ×
+          </button>
+        </div>
+
+        <form id="simulationSetupForm">
+
+          <div class="simulation-form-group">
+            <label for="simulationScenario">Situation professionnelle</label>
+
+            <select id="simulationScenario" name="scenario" required>
+              <option value="reclamation">Réclamation d'un client mécontent</option>
+              <option value="retard">Retard de livraison ou de traitement</option>
+              <option value="facturation">Erreur de facturation</option>
+              <option value="remboursement">Demande de remboursement</option>
+              <option value="information">Demande d'information</option>
+            </select>
+            <small>Choisissez la situation que vous souhaitez travailler.</small>
+          </div>
+
+          <div class="simulation-form-group">
+            <label for="simulationDifficulty">Niveau de difficulté</label>
+
+            <select id="simulationDifficulty" name="difficulty" required>
+              <option value="facile">Facile — Client compréhensif</option>
+              <option value="moyen" selected>Moyen — Client impatient</option>
+              <option value="difficile">Difficile — Client très mécontent</option>
+            </select>
+            <small>La difficulté détermine le comportement du client virtuel.</small>
+          </div>
+
+          <div class="simulation-info">
+            <span>🤖</span>
+            <div>
+              <strong>Votre client virtuel vous attend</strong>
+              <p>Écoutez sa demande, répondez avec professionnalisme et trouvez une solution.</p>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="modal-cancel"
+              id="cancelSimulation">
+              Annuler
+            </button>
+
+            <button type="submit" class="main-action-btn">
+              Démarrer l'entraînement →
+            </button>
+          </div>
+
+        </form>
+      </section>
+    </div>
+
   </div>
 
 </body>
