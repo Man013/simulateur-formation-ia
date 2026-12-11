@@ -464,6 +464,82 @@
       </section>
 
 
+<!-- =========================================
+     ESPACE DE CONVERSATION AVEC LE CLIENT
+========================================= -->
+
+<section class="simulation-workspace" id="simulationWorkspace" hidden>
+
+  <div class="simulation-topbar">
+    <div>
+      <span class="topbar-eyebrow">SIMULATION EN COURS</span>
+      <h2>Conversation avec votre client</h2>
+      <p>Écoutez, comprenez et apportez une solution.</p>
+    </div>
+
+    <button type="button" class="modal-cancel" id="endSimulation">
+      Terminer la simulation
+    </button>
+  </div>
+
+  <div class="client-profile">
+    <div class="client-avatar">👨</div>
+
+    <div>
+      <strong id="clientName">Marc — Client virtuel</strong>
+      <span id="clientDifficulty">Niveau : Moyen</span>
+    </div>
+
+    <span class="client-status">● En ligne</span>
+  </div>
+
+  <div class="conversation-panel">
+
+    <div class="conversation-heading">
+      <strong>Votre conversation</strong>
+      <span>🤖 Assistant virtuel</span>
+    </div>
+
+    <div class="chat-messages" id="chatMessages" aria-live="polite">
+
+      <div class="chat-message client-message">
+        <div class="message-avatar">👨</div>
+        <div class="message-content">
+          <span class="message-author">Marc</span>
+          <p id="initialClientMessage">
+            Bonjour, je suis vraiment mécontent.
+            Cela fait plusieurs jours que j'attends
+            une réponse concernant mon problème !
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <form id="simulationForm" class="chat-form">
+
+      <textarea
+        id="simulationMessage"
+        placeholder="Écrivez votre réponse au client..."
+        rows="3"
+        required
+      ></textarea>
+
+      <div class="chat-form-footer">
+        <span>Conseil : restez professionnel et à l'écoute.</span>
+
+        <button type="submit" class="main-action-btn">
+          Envoyer →
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</section>
+
+      
       <!-- SCENARIOS -->
 
       <section class="page-view" id="page-scenarios" hidden>
