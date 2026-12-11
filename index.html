@@ -12,14 +12,19 @@
     content="Plateforme intelligente de formation à la relation client.">
 
   <link rel="stylesheet" href="assets/css/style.css">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/supabase.js"></script>
   <script src="assets/js/app.js" defer></script>
 </head>
 
-<body>
+<body data-theme="light">
 
-  <main class="auth-container">
+  <!-- =====================================
+       ESPACE AUTHENTIFICATION
+  ====================================== -->
+
+  <main class="auth-container" id="authContainer">
 
     <button class="theme-toggle" id="themeToggle"
       type="button" aria-label="Changer de thème">
@@ -28,7 +33,6 @@
 
     <div class="auth-card">
 
-      <!-- PANNEAU GAUCHE -->
       <section class="welcome-panel">
 
         <a href="#" class="brand">
@@ -50,7 +54,7 @@
             </svg>
           </span>
 
-          <span>SIMULATEUR ia<br>DE FORMATION</span>
+          <span>SIMULATEUR IA<br>DE FORMATION</span>
         </a>
 
         <div class="welcome-content">
@@ -87,10 +91,10 @@
 
       </section>
 
-      <!-- PANNEAU DROIT -->
       <section class="form-panel">
 
         <!-- INSCRIPTION -->
+
         <form id="signupForm" class="auth-form">
 
           <h2>Créer un compte</h2>
@@ -148,6 +152,7 @@
         </form>
 
         <!-- CONNEXION -->
+
         <form id="loginForm" class="auth-form" hidden>
 
           <h2>Bon retour !</h2>
@@ -197,6 +202,480 @@
     </footer>
 
   </main>
+
+
+  <!-- =====================================
+       ESPACE DE TRAVAIL
+  ====================================== -->
+
+  <div class="app-layout" id="appLayout" hidden>
+
+    <!-- BARRE LATERALE GAUCHE -->
+
+    <aside class="sidebar">
+
+      <a href="#" class="sidebar-brand">
+        <span class="sidebar-robot">🤖</span>
+        <span>
+          <strong>SIMULATEUR IA</strong>
+          <small>DE FORMATION</small>
+        </span>
+      </a>
+
+      <div class="sidebar-profile">
+        <div class="profile-avatar" id="sidebarAvatar">AD</div>
+        <div class="profile-info">
+          <strong id="sidebarName">Administrateur</strong>
+          <span id="sidebarRole">Espace administrateur</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">ESPACE PRINCIPAL</div>
+
+      <nav class="main-navigation">
+
+        <button class="nav-link active" type="button"
+          data-page="dashboard">
+          <span class="nav-icon">⌂</span>
+          <span>Tableau de bord</span>
+        </button>
+
+        <button class="nav-link" type="button"
+          data-page="simulations">
+          <span class="nav-icon">◉</span>
+          <span>Mes simulations</span>
+        </button>
+
+        <button class="nav-link" type="button"
+          data-page="scenarios">
+          <span class="nav-icon">▤</span>
+          <span>Scénarios</span>
+        </button>
+
+        <div id="adminNavigation">
+
+          <div class="sidebar-section-label">ADMINISTRATION</div>
+
+          <button class="nav-link" type="button"
+            data-page="team">
+            <span class="nav-icon">♙</span>
+            <span>Gestion des membres</span>
+          </button>
+
+          <button class="nav-link" type="button"
+            data-page="statistics">
+            <span class="nav-icon">▥</span>
+            <span>Statistiques</span>
+          </button>
+
+        </div>
+
+        <div class="sidebar-section-label">PERSONNEL</div>
+
+        <button class="nav-link" type="button"
+          data-page="notifications">
+          <span class="nav-icon">♧</span>
+          <span>Notifications</span>
+          <span class="nav-count" id="notificationCount">0</span>
+        </button>
+
+        <button class="nav-link" type="button"
+          data-page="settings">
+          <span class="nav-icon">⚙</span>
+          <span>Paramètres</span>
+        </button>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+
+        <div class="sidebar-help">
+          <span class="help-icon">?</span>
+          <div>
+            <strong>Besoin d'aide ?</strong>
+            <small>Consultez notre assistance</small>
+          </div>
+        </div>
+
+        <button class="logout-btn" id="logoutButton"
+          type="button">
+          <span>↪</span>
+          Déconnexion
+        </button>
+
+      </div>
+
+    </aside>
+
+
+    <!-- ZONE CENTRALE -->
+
+    <main class="main-content">
+
+      <header class="topbar">
+
+        <div class="topbar-heading">
+          <span class="topbar-eyebrow">VOTRE ESPACE DE FORMATION</span>
+          <h1 id="pageTitle">Tableau de bord</h1>
+        </div>
+
+        <div class="topbar-actions">
+
+          <button class="topbar-icon" id="appThemeToggle"
+            type="button" aria-label="Changer de thème">
+            ☾
+          </button>
+
+          <button class="topbar-icon notification-button"
+            type="button" data-page="notifications"
+            aria-label="Notifications">
+            ♧
+            <span></span>
+          </button>
+
+          <div class="topbar-user">
+            <div class="profile-avatar small" id="topbarAvatar">AD</div>
+          </div>
+
+        </div>
+
+      </header>
+
+
+      <!-- TABLEAU DE BORD -->
+
+      <section class="page-view" id="page-dashboard">
+
+        <div class="welcome-banner">
+          <div>
+            <span class="banner-eyebrow">VOTRE PROGRESSION COMMENCE ICI</span>
+            <h2>Bonjour, <span id="welcomeUserName">Bienvenue</span> 👋</h2>
+            <p>
+              Développez vos réflexes professionnels grâce
+              à des entraînements réalistes avec l'intelligence artificielle.
+            </p>
+          </div>
+          <div class="banner-robot">🤖</div>
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <h2>Vue d'ensemble</h2>
+            <p>Suivez votre activité et votre progression.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+
+          <article class="stat-card">
+            <div class="stat-icon turquoise">◉</div>
+            <span class="stat-label">Simulations réalisées</span>
+            <strong id="statSimulations">0</strong>
+            <small>Entraînements terminés</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon blue">◎</div>
+            <span class="stat-label">Score moyen</span>
+            <strong id="statAverage">—</strong>
+            <small>Sur 100 points</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon orange">◷</div>
+            <span class="stat-label">Temps d'entraînement</span>
+            <strong id="statTime">0 h</strong>
+            <small>Temps cumulé</small>
+          </article>
+
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <h2>Commencer un entraînement</h2>
+            <p>Choisissez votre prochain exercice.</p>
+          </div>
+        </div>
+
+        <div class="dashboard-cards">
+
+          <article class="action-card">
+            <div class="action-card-icon">💬</div>
+            <h3>Nouvelle simulation</h3>
+            <p>
+              Entraînez-vous face à un client virtuel
+              et améliorez votre relation client.
+            </p>
+            <button type="button" class="text-action"
+              data-page="simulations">
+              Commencer <span>→</span>
+            </button>
+          </article>
+
+          <article class="action-card">
+            <div class="action-card-icon">🎯</div>
+            <h3>Découvrir les scénarios</h3>
+            <p>
+              Explorez les situations professionnelles
+              et les différents niveaux de difficulté.
+            </p>
+            <button type="button" class="text-action"
+              data-page="scenarios">
+              Explorer <span>→</span>
+            </button>
+          </article>
+
+        </div>
+
+      </section>
+
+
+      <!-- SIMULATIONS -->
+
+      <section class="page-view" id="page-simulations" hidden>
+
+        <div class="page-intro">
+          <div>
+            <h2>Mes simulations</h2>
+            <p>
+              Entraînez-vous à gérer des situations réelles
+              de relation client.
+            </p>
+          </div>
+
+          <button type="button" class="main-action-btn"
+            id="newSimulationButton">
+            + Nouvelle simulation
+          </button>
+        </div>
+
+        <div class="empty-state">
+          <div class="empty-state-icon">💬</div>
+          <h3>Prêt à vous entraîner ?</h3>
+          <p>
+            Votre historique de simulations apparaîtra ici.
+          </p>
+          <button type="button" class="main-action-btn"
+            id="startFirstSimulation">
+            Démarrer mon premier entraînement
+          </button>
+        </div>
+
+      </section>
+
+
+      <!-- SCENARIOS -->
+
+      <section class="page-view" id="page-scenarios" hidden>
+
+        <div class="page-intro">
+          <div>
+            <h2>Scénarios de formation</h2>
+            <p>
+              Découvrez les situations professionnelles
+              proposées par votre plateforme.
+            </p>
+          </div>
+        </div>
+
+        <div class="scenario-grid">
+
+          <article class="scenario-card">
+            <span class="scenario-level easy">FACILE</span>
+            <div class="scenario-icon">🙂</div>
+            <h3>Client compréhensif</h3>
+            <p>
+              Apprenez à accueillir une demande et à
+              proposer une solution adaptée.
+            </p>
+          </article>
+
+          <article class="scenario-card">
+            <span class="scenario-level medium">MOYEN</span>
+            <div class="scenario-icon">😐</div>
+            <h3>Client impatient</h3>
+            <p>
+              Gérez une demande urgente et les premières objections.
+            </p>
+          </article>
+
+          <article class="scenario-card">
+            <span class="scenario-level hard">DIFFICILE</span>
+            <div class="scenario-icon">😠</div>
+            <h3>Client mécontent</h3>
+            <p>
+              Gérez une réclamation et restaurez la confiance.
+            </p>
+          </article>
+
+        </div>
+
+      </section>
+
+
+      <!-- GESTION DES MEMBRES -->
+
+      <section class="page-view" id="page-team" hidden>
+
+        <div class="page-intro">
+          <div>
+            <h2>Gestion des membres</h2>
+            <p>
+              Gérez les demandes d'accès et les comptes
+              des participants à la formation.
+            </p>
+          </div>
+        </div>
+
+        <div class="placeholder-panel">
+          <div class="placeholder-icon">♙</div>
+          <h3>Gestion des utilisateurs</h3>
+          <p>
+            Le tableau de validation des inscriptions
+            sera intégré dans cette section.
+          </p>
+        </div>
+
+      </section>
+
+
+      <!-- STATISTIQUES -->
+
+      <section class="page-view" id="page-statistics" hidden>
+
+        <div class="page-intro">
+          <div>
+            <h2>Statistiques générales</h2>
+            <p>Suivez l'activité globale de la plateforme.</p>
+          </div>
+        </div>
+
+        <div class="placeholder-panel">
+          <div class="placeholder-icon">▥</div>
+          <h3>Analyse des performances</h3>
+          <p>
+            Les statistiques des membres et des simulations
+            seront affichées ici.
+          </p>
+        </div>
+
+      </section>
+
+
+      <!-- NOTIFICATIONS -->
+
+      <section class="page-view" id="page-notifications" hidden>
+
+        <div class="page-intro">
+          <div>
+            <h2>Notifications</h2>
+            <p>Retrouvez les informations importantes.</p>
+          </div>
+        </div>
+
+        <div class="placeholder-panel">
+          <div class="placeholder-icon">♧</div>
+          <h3>Aucune notification</h3>
+          <p>
+            Vos nouvelles notifications apparaîtront ici.
+          </p>
+        </div>
+
+      </section>
+
+
+      <!-- PARAMETRES -->
+
+      <section class="page-view" id="page-settings" hidden>
+
+        <div class="page-intro">
+          <div>
+            <h2>Paramètres</h2>
+            <p>Personnalisez votre espace de travail.</p>
+          </div>
+        </div>
+
+        <div class="settings-panel">
+          <div>
+            <h3>Apparence</h3>
+            <p>Choisissez votre thème de navigation.</p>
+          </div>
+
+          <button type="button" class="main-action-btn"
+            id="settingsThemeToggle">
+            Changer de thème
+          </button>
+        </div>
+
+      </section>
+
+      <footer class="app-footer">
+        © 2026 SIMULATEUR DE FORMATION IA
+        <span>Apprendre · Pratiquer · Progresser</span>
+      </footer>
+
+    </main>
+
+
+    <!-- PANNEAU DROIT -->
+
+    <aside class="right-panel">
+
+      <div class="right-panel-header">
+        <h2>Votre espace</h2>
+        <span class="online-indicator">● En ligne</span>
+      </div>
+
+      <div class="right-profile-card">
+        <div class="right-avatar" id="rightAvatar">AD</div>
+        <h3 id="rightUserName">Utilisateur</h3>
+        <p id="rightUserRole">Membre</p>
+      </div>
+
+      <div class="right-panel-section">
+        <h3>Votre activité</h3>
+
+        <div class="activity-item">
+          <span class="activity-dot turquoise-dot"></span>
+          <div>
+            <strong>Simulations</strong>
+            <small>Vos entraînements réalisés</small>
+          </div>
+          <b id="rightSimulationCount">0</b>
+        </div>
+
+        <div class="activity-item">
+          <span class="activity-dot blue-dot"></span>
+          <div>
+            <strong>Progression</strong>
+            <small>Votre parcours de formation</small>
+          </div>
+          <b id="rightProgress">0%</b>
+        </div>
+
+      </div>
+
+      <div class="right-tip-card">
+        <span>💡</span>
+        <h3>Conseil du jour</h3>
+        <p>
+          Écoutez attentivement votre client avant
+          de proposer une solution. L'empathie est
+          la première étape d'une bonne relation client.
+        </p>
+      </div>
+
+      <div class="right-panel-bottom">
+        <span class="security-icon">✓</span>
+        <div>
+          <strong>Espace sécurisé</strong>
+          <small>Connexion protégée</small>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
 
 </body>
 </html>
