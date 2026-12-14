@@ -1333,10 +1333,12 @@ p {
   font-size: 10px;
 }
 
+
 /* =====================================================
-   RESPONSIVE
+   RESPONSIVE — ORDINATEUR, TABLETTE ET MOBILE
 ===================================================== */
 
+/* Tablettes et petits ordinateurs */
 @media (max-width: 1250px) {
   .app-layout {
     grid-template-columns: 230px minmax(0, 1fr);
@@ -1352,7 +1354,9 @@ p {
   }
 }
 
+/* Tablettes et téléphones */
 @media (max-width: 850px) {
+
   .auth-card {
     max-width: 650px;
     grid-template-columns: 1fr;
@@ -1379,19 +1383,25 @@ p {
     max-width: 460px;
   }
 
+  /* Structure de l'application */
   .app-layout {
     display: block;
+    width: 100%;
   }
 
+  /* Menu latéral adapté à l'écran */
   .sidebar {
-    position: relative;
-    top: auto;
+    position: sticky;
+    top: 0;
+    z-index: 100;
     width: 100%;
     height: auto;
     min-height: 0;
-    padding: 13px 15px;
+    padding: 13px 15px 10px;
+    overflow: visible;
     border-right: 0;
     border-bottom: 1px solid var(--border);
+    background: var(--surface);
   }
 
   .sidebar-brand {
@@ -1404,21 +1414,42 @@ p {
     display: none;
   }
 
+  /* Navigation horizontale avec défilement */
   .main-navigation {
+    display: flex;
     flex-direction: row;
+    width: 100%;
+    min-width: 0;
+    gap: 7px;
+    padding: 2px 2px 9px;
     overflow-x: auto;
-    gap: 6px;
-    padding-bottom: 4px;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary) var(--surface-3);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .main-navigation::-webkit-scrollbar {
+    height: 5px;
+  }
+
+  .main-navigation::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 10px;
   }
 
   .nav-link {
+    display: inline-flex;
+    flex: 0 0 auto;
     width: auto;
-    flex-shrink: 0;
-    padding: 0 12px;
+    min-height: 42px;
+    padding: 0 13px;
     white-space: nowrap;
   }
 
   .main-content {
+    width: 100%;
+    min-width: 0;
     padding: 23px 20px;
   }
 
@@ -1427,10 +1458,136 @@ p {
   }
 }
 
+/* Téléphones */
 @media (max-width: 560px) {
+
   .auth-container {
     padding: 70px 14px 20px;
   }
+
+  .auth-card {
+    border-radius: 19px;
+  }
+
+  .welcome-panel {
+    min-height: 235px;
+    padding: 25px;
+  }
+
+  .welcome-content {
+    margin-top: 28px;
+  }
+
+  .welcome-content h1 {
+    font-size: 27px;
+  }
+
+  .welcome-content p {
+    font-size: 13px;
+  }
+
+  .form-panel {
+    padding: 30px 22px;
+  }
+
+  .auth-form h2 {
+    font-size: 25px;
+  }
+
+  .page-footer {
+    font-size: 9px;
+  }
+
+  .sidebar {
+    padding: 11px 10px 8px;
+  }
+
+  .sidebar-brand {
+    padding-bottom: 10px;
+  }
+
+  .main-navigation {
+    gap: 6px;
+  }
+
+  .nav-link {
+    min-height: 39px;
+    padding: 0 11px;
+    font-size: 11px;
+  }
+
+  .nav-icon {
+    font-size: 14px;
+  }
+
+  .main-content {
+    padding: 18px 14px;
+  }
+
+  .topbar {
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .topbar h1 {
+    font-size: 19px;
+  }
+
+  .topbar-eyebrow {
+    font-size: 8px;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .topbar-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .welcome-banner {
+    min-height: 130px;
+    padding: 21px;
+  }
+
+  .welcome-banner h2 {
+    font-size: 18px;
+  }
+
+  .welcome-banner p {
+    font-size: 10px;
+  }
+
+  .banner-robot {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    font-size: 25px;
+  }
+
+  .stats-grid,
+  .dashboard-cards,
+  .scenario-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-heading,
+  .page-intro {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .settings-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .app-footer {
+    font-size: 9px;
+  }
+}
+
 
   .auth-card {
     border-radius: 19px;
